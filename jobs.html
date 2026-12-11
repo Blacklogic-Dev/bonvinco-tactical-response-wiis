@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bonvinco Tactical Response | Online Job Application</title>
-<meta name="description" content="Apply for a career opportunity at Bonvinco Tactical Response. Complete your personal information, qualifications, experience and upload supporting documents through the online career portal.">
+<meta name="description" content="Apply for a career opportunity at Bonvinco Tactical Response. Complete your personal information, education, qualifications, and operational competencies online.">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#0A0A0F">
 <link rel="canonical" href="https://bonvinco.com/jobs.html">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<!-- jsPDF Library for Automatic PDF Receipt Generation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <style>
 :root{
@@ -97,11 +99,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 .section-number{
   width:35px;height:35px;border-radius:10px;background:var(--gold);
-  color:#000;display:grid;place-items:center;font-weight:950;
+  color:#000;display:grid;place-items:center;font-weight:950;flex-shrink:0;
 }
 .section-head h2{font-size:1.05rem;margin:0;text-transform:uppercase;letter-spacing:1px}
 .section-head p{margin:3px 0 0;color:var(--muted);font-size:.8rem}
 .section-body{padding:22px}
+.sub-heading{
+  color:var(--gold);font-size:.85rem;text-transform:uppercase;
+  letter-spacing:1px;margin:0 0 14px;padding-bottom:8px;
+  border-bottom:1px solid #2b2b35;display:flex;align-items:center;justify-content:space-between;
+}
 .grid{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;
 }
@@ -115,57 +122,115 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   background:#050509;color:#fff;padding:13px 14px;
   transition:border-color .2s,box-shadow .2s;
 }
-.field textarea{resize:vertical;min-height:120px}
+.field textarea{resize:vertical;min-height:110px}
 .field input:focus,.field select:focus,.field textarea:focus{
   border-color:var(--gold);box-shadow:0 0 0 3px #ffd70018;outline:none;
 }
-.help{display:block;color:#777785;font-size:.72rem;margin-top:6px;line-height:1.5}
+.help{display:block;color:#8e8e9c;font-size:.74rem;margin-top:6px;line-height:1.5}
 .required{color:var(--gold)}
 .role-code{
   background:#000!important;color:var(--gold)!important;font-family:"Courier New",monospace;
   font-weight:800;
 }
 
-/* Uploads */
-.upload-list{display:grid;gap:14px}
-.upload-box{
-  border:1px dashed #555562;border-radius:11px;padding:16px;
-  background:#ffffff03;transition:.2s;
+/* Dynamic Qualification Cards */
+.qual-card{
+  background:#14141c;border:1px solid #2e2e3a;border-radius:12px;
+  padding:16px;margin-bottom:14px;position:relative;
 }
-.upload-box:hover{border-color:var(--gold);background:#ffd70008}
-.upload-box label{display:flex;align-items:center;gap:10px;color:#fff;text-transform:none;font-size:.9rem}
-.upload-box i{color:var(--gold)}
-.upload-box input{margin-top:11px;width:100%;color:var(--muted)}
-.file-note{color:#777785;font-size:.72rem;margin-top:7px}
-.file-status{color:var(--success);font-size:.75rem;margin-top:6px;min-height:16px}
+.qual-card-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:12px;font-size:.8rem;color:var(--muted);font-weight:700;
+}
+.remove-qual-btn{
+  background:transparent;border:1px solid var(--danger);color:var(--danger);
+  border-radius:6px;padding:4px 10px;font-size:.75rem;cursor:pointer;font-weight:700;
+}
+.remove-qual-btn:hover{background:var(--danger);color:#000}
+.add-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  background:#ffd70014;border:1px dashed var(--gold);color:var(--gold);
+  padding:10px 16px;border-radius:9px;font-size:.82rem;font-weight:800;
+  cursor:pointer;transition:.2s;margin-top:4px;
+}
+.add-btn:hover{background:var(--gold);color:#000}
 
-/* Consent + submit */
-.consent{
-  display:flex;gap:11px;align-items:flex-start;margin:24px 0;
-  color:#ccc;line-height:1.5;font-size:.86rem;
+/* Conditional Panels & Checklists */
+.conditional-box{
+  display:none;margin-top:12px;padding:14px;border-radius:10px;
+  background:#09090f;border:1px solid #323240;
 }
-.consent input{margin-top:4px;accent-color:var(--gold)}
+.conditional-box.show{display:block}
+.checkbox-group{
+  display:flex;flex-wrap:wrap;gap:16px;margin-top:8px;
+}
+.check-pill{
+  display:flex;align-items:center;gap:8px;background:#14141c;
+  border:1px solid var(--border);padding:10px 14px;border-radius:8px;
+  cursor:pointer;font-size:.85rem;color:#fff;
+}
+.check-pill input{width:auto;margin:0;accent-color:var(--gold)}
+
+/* Notice Banner */
+.notice-banner{
+  background:#ffd7000d;border-left:4px solid var(--gold);
+  padding:16px 18px;border-radius:10px;margin:22px 0;
+  display:flex;gap:14px;align-items:flex-start;
+}
+.notice-banner i{color:var(--gold);font-size:1.2rem;margin-top:2px}
+.notice-banner p{margin:0;font-size:.86rem;color:#e2e2ea;line-height:1.55}
+
+/* Terms & Conditions */
+.terms-box{
+  background:#09090f;border:1px solid var(--border);border-radius:12px;
+  padding:18px;margin:20px 0 24px;
+}
+.terms-box h3{
+  margin:0 0 12px;font-size:.88rem;text-transform:uppercase;
+  letter-spacing:.8px;color:var(--gold);
+}
+.consent{
+  display:flex;gap:11px;align-items:flex-start;margin-bottom:12px;
+  color:#d4d4dc;line-height:1.5;font-size:.85rem;cursor:pointer;
+}
+.consent:last-child{margin-bottom:0}
+.consent input{margin-top:4px;accent-color:var(--gold);flex-shrink:0}
+
 .submit-btn{
   width:100%;padding:16px;border:0;border-radius:10px;
   background:var(--gold);color:#000;font-weight:950;
   text-transform:uppercase;letter-spacing:1px;cursor:pointer;
-  transition:.25s;
+  transition:.25s;display:flex;align-items:center;justify-content:center;gap:10px;
 }
 .submit-btn:hover{background:var(--gold-dark);transform:translateY(-2px)}
 .submit-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
 
+/* Status Toast */
+.status-alert{
+  display:none;padding:14px 16px;border-radius:10px;margin-top:16px;
+  font-size:.86rem;font-weight:600;
+}
+.status-alert.error{display:block;background:#ff5b5b1a;border:1px solid var(--danger);color:#ffb3b3}
+
 /* Receipt */
 #receiptSection{
-  display:none;margin-top:22px;padding:22px;
+  display:none;margin-top:24px;padding:24px;
   border:1px solid var(--gold);border-radius:14px;background:#050509;
 }
 #receiptSection.show{display:block}
-#receiptSection h2{color:var(--gold);margin-top:0}
-pre{white-space:pre-wrap;color:#9cffbd;font:13px/1.6 "Courier New",monospace}
-.secondary-btn{
-  padding:12px 16px;border-radius:8px;border:1px solid var(--gold);
-  background:transparent;color:var(--gold);font-weight:800;cursor:pointer;
+#receiptSection h2{color:var(--gold);margin-top:0;display:flex;align-items:center;gap:10px}
+.app-id-highlight{
+  background:#ffd70018;border:1px solid var(--gold);color:var(--gold);
+  padding:12px 16px;border-radius:9px;font-family:"Courier New",monospace;
+  font-size:1.15rem;font-weight:900;margin:12px 0;display:inline-block;
 }
+pre{white-space:pre-wrap;color:#9cffbd;font:13px/1.6 "Courier New",monospace;background:#0a0a10;padding:16px;border-radius:10px;border:1px solid #222}
+.secondary-btn{
+  padding:12px 18px;border-radius:8px;border:1px solid var(--gold);
+  background:var(--gold);color:#000;font-weight:900;cursor:pointer;
+  margin-top:10px;display:inline-flex;align-items:center;gap:8px;
+}
+.secondary-btn:hover{background:var(--gold-dark)}
 
 /* Chat */
 #bonvi-btn{
@@ -225,7 +290,7 @@ footer{text-align:center;color:#666;border-top:1px solid #222;padding:30px 20px;
   <header class="form-header">
     <span class="badge"><i class="fas fa-user-shield"></i> Bonvinco Recruitment</span>
     <h1>Career Application Portal</h1>
-    <p>Complete your application in four simple sections. Supporting documents are uploaded at the bottom.</p>
+    <p>Complete your online application below. Once saved to our cloud database, your official PDF receipt downloads automatically.</p>
   </header>
 
   <div class="selected-role" id="selectedRole">
@@ -238,25 +303,26 @@ footer{text-align:center;color:#666;border-top:1px solid #222;padding:30px 20px;
 
   <form class="application-card" id="applicationForm">
 
-    <!-- POSITION -->
+    <!-- 0. POSITION -->
     <section class="section">
       <div class="section-head">
         <div class="section-number">0</div>
         <div>
           <h2>Position</h2>
-          <p>Select the opportunity you are applying for.</p>
+          <p>Select the operational or administrative position you are applying for.</p>
         </div>
       </div>
       <div class="section-body">
         <div class="grid">
           <div class="field">
-            <label for="jobTitleSelect">Target Role <span class="required">*</span></label>
+            <label for="jobTitleSelect">Position <span class="required">*</span></label>
             <select id="jobTitleSelect" required>
               <option value="">Select Position</option>
-              <option value="Tactical Guard" data-code="BTR-2026/01">Tactical Guard</option>
-              <option value="Tactical Driver" data-code="BTR-2026/02">Tactical Driver</option>
-              <option value="Criminal Attorney" data-code="BTR-2026/03">Criminal Attorney</option>
-              <option value="Drone Pilot" data-code="BTR-2026/04">Drone Pilot</option>
+              <option value="Security Officer" data-code="BTR-2026/01">Security Officer</option>
+              <option value="Office Administrator" data-code="BTR-2026/02">Office Administrator</option>
+              <option value="Control Room Operator" data-code="BTR-2026/03">Control Room Operator</option>
+              <option value="Tactical Responder" data-code="BTR-2026/04">Tactical Responder</option>
+              <option value="Tactical Driver" data-code="BTR-2026/05">Tactical Driver</option>
             </select>
           </div>
           <div class="field">
@@ -267,107 +333,184 @@ footer{text-align:center;color:#666;border-top:1px solid #222;padding:30px 20px;
       </div>
     </section>
 
-    <!-- PERSONAL INFORMATION -->
+    <!-- 1. PERSONAL INFORMATION -->
     <section class="section">
       <div class="section-head">
         <div class="section-number">1</div>
         <div>
           <h2>Personal Information</h2>
-          <p>Your identity and contact details.</p>
+          <p>Identity, contact details, and residential physical address.</p>
         </div>
       </div>
       <div class="section-body">
         <div class="grid">
           <div class="field">
-            <label for="names">Full Names <span class="required">*</span></label>
-            <input id="names" type="text" autocomplete="given-name" placeholder="As shown on your ID" required>
+            <label for="firstName">Name <span class="required">*</span></label>
+            <input id="firstName" type="text" autocomplete="given-name" placeholder="First / Given Name(s)" required>
           </div>
           <div class="field">
             <label for="surname">Surname <span class="required">*</span></label>
-            <input id="surname" type="text" autocomplete="family-name" required>
+            <input id="surname" type="text" autocomplete="family-name" placeholder="Surname" required>
           </div>
           <div class="field">
-            <label for="idNumber">South African ID / Passport <span class="required">*</span></label>
-            <input id="idNumber" type="text" autocomplete="off" placeholder="ID or passport number" required>
+            <label for="idNumber">ID Number <span class="required">*</span></label>
+            <input id="idNumber" type="text" maxlength="13" placeholder="13-digit South African ID Number" required>
           </div>
           <div class="field">
-            <label for="dob">Date of Birth <span class="required">*</span></label>
-            <input id="dob" type="date" required>
-          </div>
-          <div class="field">
-            <label for="age">Age <span class="required">*</span></label>
-            <input id="age" type="number" min="18" max="100" placeholder="Your age" required>
+            <label for="gender">Gender <span class="required">*</span></label>
+            <select id="gender" required>
+              <option value="">Select Gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other / Prefer not to say">Other / Prefer not to say</option>
+            </select>
           </div>
           <div class="field">
             <label for="phone">Phone Number <span class="required">*</span></label>
             <input id="phone" type="tel" autocomplete="tel" placeholder="e.g. 082 000 0000" required>
           </div>
-          <div class="field full">
+          <div class="field">
             <label for="email">Email Address <span class="required">*</span></label>
             <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
           </div>
+
+          <div class="full" style="margin-top:8px">
+            <h3 class="sub-heading">Physical Address</h3>
+          </div>
+
           <div class="field full">
-            <label for="address">Residential Address</label>
-            <textarea id="address" rows="3" autocomplete="street-address" placeholder="Street, suburb, town/city, province"></textarea>
+            <label for="addressLine1">Line 1: Street Name & Number <span class="required">*</span></label>
+            <input id="addressLine1" type="text" autocomplete="address-line1" placeholder="e.g. 14 Mandela Street" required>
+          </div>
+          <div class="field">
+            <label for="addressLine2">Line 2: Town / Suburb <span class="required">*</span></label>
+            <input id="addressLine2" type="text" autocomplete="address-level2" placeholder="e.g. eMalahleni / Witbank" required>
+          </div>
+          <div class="field">
+            <label for="postalCode">Postal Code <span class="required">*</span></label>
+            <input id="postalCode" type="text" maxlength="6" autocomplete="postal-code" placeholder="e.g. 1035" required>
+          </div>
+          <div class="field full">
+            <label for="province">Province <span class="required">*</span></label>
+            <select id="province" required>
+              <option value="">Select Province</option>
+              <option value="Eastern Cape">Eastern Cape</option>
+              <option value="Free State">Free State</option>
+              <option value="Gauteng">Gauteng</option>
+              <option value="KwaZulu-Natal">KwaZulu-Natal</option>
+              <option value="Limpopo">Limpopo</option>
+              <option value="Mpumalanga">Mpumalanga</option>
+              <option value="Northern Cape">Northern Cape</option>
+              <option value="North West">North West</option>
+              <option value="Western Cape">Western Cape</option>
+            </select>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- QUALIFICATION -->
+    <!-- 2. EDUCATION & QUALIFICATIONS -->
     <section class="section">
       <div class="section-head">
         <div class="section-number">2</div>
         <div>
-          <h2>Qualification</h2>
-          <p>Tell us about your education, licences and professional certifications.</p>
+          <h2>Education & Qualification</h2>
+          <p>High school background, tertiary qualifications, and security/operational clearances.</p>
         </div>
       </div>
       <div class="section-body">
-        <div class="grid">
+        <h3 class="sub-heading">High School Background</h3>
+        <div class="grid" style="margin-bottom:24px">
           <div class="field">
-            <label for="highestQualification">Highest Qualification <span class="required">*</span></label>
-            <input id="highestQualification" type="text" placeholder="e.g. Grade 12 / Diploma / Degree" required>
-          </div>
-          <div class="field">
-            <label for="institution">Institution / School</label>
-            <input id="institution" type="text" placeholder="School, college or university">
-          </div>
-          <div class="field">
-            <label for="yearCompleted">Year Completed</label>
-            <input id="yearCompleted" type="number" min="1950" max="2026" placeholder="2024">
-          </div>
-          <div class="field">
-            <label for="psira">PSiRA Grade / Registration</label>
-            <input id="psira" type="text" placeholder="e.g. Grade C">
-          </div>
-          <div class="field">
-            <label for="driversLicence">Driver's Licence</label>
-            <input id="driversLicence" type="text" placeholder="e.g. C1 / C10">
-          </div>
-          <div class="field">
-            <label for="pdp">PDP</label>
-            <select id="pdp">
-              <option value="">Select</option>
-              <option>Yes</option>
-              <option>No</option>
-              <option>Not Applicable</option>
+            <label for="highestGrade">Highest Grade Passed <span class="required">*</span></label>
+            <select id="highestGrade" required>
+              <option value="">Select Highest Grade</option>
+              <option value="Grade 12 (Matric)">Grade 12 (Matric)</option>
+              <option value="Grade 11">Grade 11</option>
+              <option value="Grade 10">Grade 10</option>
+              <option value="Grade 9 or Lower">Grade 9 or Lower</option>
             </select>
           </div>
+          <div class="field">
+            <label for="lastYearAttended">Last Year of Attendance <span class="required">*</span></label>
+            <input id="lastYearAttended" type="number" min="1960" max="2026" placeholder="e.g. 2021" required>
+          </div>
+        </div>
+
+        <h3 class="sub-heading">
+          <span>Post-School / Tertiary Qualifications</span>
+        </h3>
+        <div id="qualificationsContainer"></div>
+        <button type="button" class="add-btn" id="addQualificationBtn">
+          <i class="fas fa-plus-circle"></i> Add Qualification / Educational Background
+        </button>
+
+        <h3 class="sub-heading" style="margin-top:26px">Operational Clearances & Licences</h3>
+        <div class="grid">
+          <div class="field">
+            <label for="psiraStatus">PSiRA Registered <span class="required">*</span></label>
+            <select id="psiraStatus" required>
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+            <span class="help" id="psiraAutoNote" style="display:none;color:var(--gold)">
+              <i class="fas fa-info-circle"></i> Automatically required for Security Officer & Tactical Responder roles.
+            </span>
+
+            <div class="conditional-box" id="psiraGradeBox">
+              <label for="psiraGrade">Select PSiRA Grade <span class="required">*</span></label>
+              <select id="psiraGrade">
+                <option value="">Choose Grade</option>
+                <option value="Grade A">Grade A</option>
+                <option value="Grade B">Grade B</option>
+                <option value="Grade C">Grade C</option>
+                <option value="Grade D">Grade D</option>
+                <option value="Grade E">Grade E</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="driversLicence">Driver's Licence <span class="required">*</span></label>
+            <select id="driversLicence" required>
+              <option value="">Select</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+
           <div class="field full">
-            <label for="certifications">Other Certifications / Competencies</label>
-            <textarea id="certifications" placeholder="Firearm competency, first aid, drone/RPL, K9, security training, etc."></textarea>
+            <label for="firearmCompetency">Firearm Competency <span class="required">*</span></label>
+            <select id="firearmCompetency" required>
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+
+            <div class="conditional-box" id="firearmChecklistBox">
+              <label style="margin-bottom:8px">Select Competent Firearm Types:</label>
+              <div class="checkbox-group">
+                <label class="check-pill">
+                  <input type="checkbox" name="firearmTypes" value="Rifle"> Rifle
+                </label>
+                <label class="check-pill">
+                  <input type="checkbox" name="firearmTypes" value="Shotgun"> Shotgun
+                </label>
+                <label class="check-pill">
+                  <input type="checkbox" name="firearmTypes" value="Pistol 9mm"> Pistol 9mm
+                </label>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- EXPERIENCE -->
+    <!-- 3. EXPERIENCE -->
     <section class="section">
       <div class="section-head">
         <div class="section-number">3</div>
         <div>
-          <h2>Experience</h2>
+          <h2>Work Experience</h2>
           <p>Provide your relevant employment and operational background.</p>
         </div>
       </div>
@@ -390,9 +533,8 @@ footer{text-align:center;color:#666;border-top:1px solid #222;padding:30px 20px;
             <input id="employmentPeriod" type="text" placeholder="e.g. Jan 2023 – Dec 2025">
           </div>
           <div class="field full">
-            <label for="experience">Work Experience <span class="required">*</span></label>
-            <textarea id="experience" rows="6" placeholder="Company, role, responsibilities, relevant operational experience and achievements." required></textarea>
-            <span class="help">For security roles, include relevant patrol, armed response, access control, tactical or protection experience where applicable.</span>
+            <label for="experience">Work Experience Summary <span class="required">*</span></label>
+            <textarea id="experience" rows="5" placeholder="Company, role, responsibilities, operational duties and achievements." required></textarea>
           </div>
           <div class="field">
             <label for="referenceName">Reference Name</label>
@@ -406,64 +548,46 @@ footer{text-align:center;color:#666;border-top:1px solid #222;padding:30px 20px;
       </div>
     </section>
 
-    <!-- UPLOADS -->
-    <section class="section">
-      <div class="section-head">
-        <div class="section-number">4</div>
-        <div>
-          <h2>Document Uploads</h2>
-          <p>Upload your supporting documents at the bottom of the application.</p>
-        </div>
-      </div>
-      <div class="section-body">
-        <div class="upload-list">
-          <div class="upload-box">
-            <label for="cv"><i class="fas fa-file-user"></i> CV / Curriculum Vitae <span class="required">*</span></label>
-            <input id="cv" type="file" accept=".pdf,.doc,.docx" required>
-            <div class="file-note">PDF, DOC or DOCX • Recommended: PDF • Max 5 MB</div>
-            <div class="file-status" id="cvStatus"></div>
-          </div>
+    <!-- SUPPORTING DOCUMENTS NOTICE -->
+    <div class="notice-banner">
+      <i class="fas fa-folder-closed"></i>
+      <p>
+        <strong>Supporting Documents Notice:</strong> No document uploads are required at this stage. Certified copies of your ID, CV, PSiRA certificate, firearm competency, and qualifications will only be requested from candidates who are <strong>shortlisted</strong>.
+      </p>
+    </div>
 
-          <div class="upload-box">
-            <label for="idDocument"><i class="fas fa-id-card"></i> ID / Passport Copy <span class="required">*</span></label>
-            <input id="idDocument" type="file" accept=".pdf,.jpg,.jpeg,.png" required>
-            <div class="file-note">PDF, JPG or PNG • Max 5 MB</div>
-            <div class="file-status" id="idStatus"></div>
-          </div>
-
-          <div class="upload-box">
-            <label for="qualificationDocument"><i class="fas fa-graduation-cap"></i> Qualification / Certificate</label>
-            <input id="qualificationDocument" type="file" accept=".pdf,.jpg,.jpeg,.png">
-            <div class="file-note">PDF, JPG or PNG • Max 5 MB</div>
-            <div class="file-status" id="qualificationStatus"></div>
-          </div>
-
-          <div class="upload-box">
-            <label for="additionalDocuments"><i class="fas fa-folder-open"></i> Additional Supporting Documents</label>
-            <input id="additionalDocuments" type="file" accept=".pdf,.jpg,.jpeg,.png" multiple>
-            <div class="file-note">Optional • Multiple files allowed • Max 5 MB each</div>
-            <div class="file-status" id="additionalStatus"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <label class="consent">
-      <input id="consent" type="checkbox" required>
-      <span>I confirm that the information supplied in this application is accurate and that Bonvinco Tactical Response may use the submitted information and documents for recruitment and candidate assessment.</span>
-    </label>
+    <!-- TERMS & CONDITIONS -->
+    <div class="terms-box">
+      <h3>Terms & Conditions</h3>
+      <label class="consent">
+        <input id="termTruth" type="checkbox" required>
+        <span>I agree and declare that all information provided in this application is true, accurate, and complete to the best of my knowledge.</span>
+      </label>
+      <label class="consent">
+        <input id="termPopia" type="checkbox" required>
+        <span>I acknowledge that POPIA (Protection of Personal Information Act) compliance governs this application, and I consent to Bonvinco Tactical Response processing and verifying my personal data for recruitment purposes.</span>
+      </label>
+      <label class="consent">
+        <input id="termNoGuarantee" type="checkbox" required>
+        <span>I understand that submitting this online application does not guarantee shortlisting, an interview, or an offer of employment.</span>
+      </label>
+    </div>
 
     <button class="submit-btn" id="submitBtn" type="submit">
-      <i class="fas fa-paper-plane"></i> Submit Application
+      <i class="fas fa-cloud-upload-alt"></i> Submit Application & Generate PDF
     </button>
+
+    <div class="status-alert" id="errorAlert"></div>
   </form>
 
+  <!-- RECEIPT / CONFIRMATION -->
   <section id="receiptSection" aria-live="polite">
-    <h2><i class="fas fa-circle-check"></i> Application Prepared</h2>
-    <p>Your application profile has been generated locally. The summary below can be downloaded for your records.</p>
+    <h2><i class="fas fa-circle-check"></i> Application Saved & PDF Generated</h2>
+    <p>Your application has been saved to our recruitment cloud database and your PDF receipt has been downloaded automatically. Keep your Application ID below for all future correspondence:</p>
+    <div class="app-id-highlight" id="generatedAppIdDisplay">BTR-2026-000000</div>
     <pre id="receiptContent"></pre>
-    <button class="secondary-btn" type="button" onclick="downloadReceipt()">
-      <i class="fas fa-download"></i> Download Application Summary
+    <button class="secondary-btn" id="reDownloadPdfBtn" type="button">
+      <i class="fas fa-file-pdf"></i> Download PDF Confirmation Again
     </button>
   </section>
 </main>
@@ -485,200 +609,589 @@ footer{text-align:center;color:#666;border-top:1px solid #222;padding:30px 20px;
 
 <footer>⚡️ Powered by BlackLogic Technologies Pty Ltd 💻</footer>
 
-<script>
-/* Navigation */
-const drawer=document.getElementById("drawer");
-const drawerToggle=document.getElementById("drawerToggle");
-drawerToggle.addEventListener("click",()=>{
-  const open=drawer.classList.toggle("open");
-  drawerToggle.setAttribute("aria-expanded",String(open));
-});
+<!-- FIREBASE REALTIME DATABASE + AUTO PDF GENERATOR MODULE -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, set, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-/* Vacancy selection from ads.html */
-const params=new URLSearchParams(window.location.search);
-const requestedPosition=params.get("position");
-const requestedCode=params.get("code");
-const jobSelect=document.getElementById("jobTitleSelect");
-const jobCode=document.getElementById("jobCode");
+  const firebaseConfig = {
+    apiKey: "AIzaSyDraM9yKzxvNC8TJQa7yuS6-3vpAerSG9Q",
+    authDomain: "bonvinco-43522.firebaseapp.com",
+    databaseURL: "https://bonvinco-43522-default-rtdb.firebaseio.com",
+    projectId: "bonvinco-43522",
+    storageBucket: "bonvinco-43522.firebasestorage.app",
+    messagingSenderId: "1035488489997",
+    appId: "1:1035488489997:web:03ab7d0ba64dced725db44",
+    measurementId: "G-PN9BTTFX30"
+  };
 
-function updateJobCode(){
-  const option=jobSelect.options[jobSelect.selectedIndex];
-  jobCode.value=option?.dataset.code||"";
-  updateSelectedRole();
-}
-function updateSelectedRole(){
-  const box=document.getElementById("selectedRole");
-  if(jobSelect.value){
-    document.getElementById("selectedPosition").textContent=jobSelect.value;
-    document.getElementById("selectedCode").textContent=jobCode.value||"—";
-    box.classList.add("show");
-  }else{
-    box.classList.remove("show");
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  let lastSubmittedPayload = null;
+
+  function generateApplicationId() {
+    const year = new Date().getFullYear();
+    const randomPart = Math.floor(100000 + Math.random() * 900000);
+    const timeSuffix = Date.now().toString().slice(-3);
+    return `BTR-${year}-${randomPart}${timeSuffix}`;
   }
-}
-jobSelect.addEventListener("change",updateJobCode);
 
-if(requestedPosition){
-  const option=[...jobSelect.options].find(o=>o.value.toLowerCase()===requestedPosition.toLowerCase());
-  if(option){
-    jobSelect.value=option.value;
-    updateJobCode();
-  }
-}else if(requestedCode){
-  const option=[...jobSelect.options].find(o=>o.dataset.code===requestedCode);
-  if(option){
-    jobSelect.value=option.value;
-    updateJobCode();
-  }
-}
+  /* Generate & Download Branded PDF Document */
+  function generateApplicationPDF(data) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: "mm", format: "a4" });
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const margin = 15;
+    let y = 0;
 
-/* File validation */
-const maxSize=5*1024*1024;
-function bindFile(inputId,statusId){
-  const input=document.getElementById(inputId);
-  const status=document.getElementById(statusId);
-  input.addEventListener("change",()=>{
-    const files=[...input.files];
-    if(!files.length){status.textContent="";return}
-    const tooLarge=files.find(f=>f.size>maxSize);
-    if(tooLarge){
-      status.style.color="var(--danger)";
-      status.textContent=`${tooLarge.name} is larger than 5 MB. Please choose a smaller file.`;
-      input.value="";
+    function checkPageBreak(needed = 12) {
+      if (y + needed > pageHeight - 18) {
+        doc.addPage();
+        y = 18;
+      }
+    }
+
+    function drawSectionHeader(title) {
+      checkPageBreak(14);
+      doc.setFillColor(20, 20, 27);
+      doc.rect(margin, y, pageWidth - margin * 2, 8, "F");
+      doc.setDrawColor(255, 215, 0);
+      doc.setLineWidth(0.6);
+      doc.line(margin, y, margin, y + 8);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.setTextColor(255, 215, 0);
+      doc.text(title.toUpperCase(), margin + 3, y + 5.5);
+      y += 12;
+    }
+
+    function drawFieldRow(label, value) {
+      checkPageBreak(8);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9);
+      doc.setTextColor(80, 80, 90);
+      doc.text(`${label}:`, margin + 2, y);
+
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(20, 20, 25);
+      const textLines = doc.splitTextToSize(String(value || "N/A"), pageWidth - margin * 2 - 48);
+      doc.text(textLines, margin + 46, y);
+      y += Math.max(6, textLines.length * 4.8);
+    }
+
+    // Top Header Banner
+    doc.setFillColor(10, 10, 15);
+    doc.rect(0, 0, pageWidth, 34, "F");
+    doc.setFillColor(255, 215, 0);
+    doc.rect(0, 34, pageWidth, 1.5, "F");
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(16);
+    doc.setTextColor(255, 215, 0);
+    doc.text("BONVINCO TACTICAL RESPONSE", margin, 14);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9.5);
+    doc.setTextColor(235, 235, 240);
+    doc.text("OFFICIAL ONLINE EMPLOYMENT APPLICATION RECEIPT", margin, 21);
+
+    doc.setFontSize(8.5);
+    doc.setTextColor(180, 180, 190);
+    doc.text(`Generated: ${new Date().toLocaleString("en-ZA")}`, margin, 28);
+
+    y = 43;
+
+    // Application ID Highlight Box
+    doc.setFillColor(252, 248, 224);
+    doc.setDrawColor(230, 194, 0);
+    doc.setLineWidth(0.5);
+    doc.roundedRect(margin, y, pageWidth - margin * 2, 18, 2, 2, "FD");
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.setTextColor(90, 75, 0);
+    doc.text("APPLICATION REFERENCE ID:", margin + 4, y + 6.5);
+
+    doc.setFont("courier", "bold");
+    doc.setFontSize(13);
+    doc.setTextColor(0, 0, 0);
+    doc.text(data.applicationId, margin + 4, y + 13.5);
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.setTextColor(90, 75, 0);
+    doc.text("APPLIED POSITION:", pageWidth / 2 + 5, y + 6.5);
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10.5);
+    doc.setTextColor(0, 0, 0);
+    doc.text(`${data.position} (${data.vacancyCode})`, pageWidth / 2 + 5, y + 13.5);
+
+    y += 24;
+
+    // Section 1: Personal Information
+    drawSectionHeader("1. Personal Information");
+    const p = data.personalInformation;
+    drawFieldRow("Full Name", `${p.name} ${p.surname}`);
+    drawFieldRow("ID Number", p.idNumber);
+    drawFieldRow("Gender", p.gender);
+    drawFieldRow("Phone Number", p.phone);
+    drawFieldRow("Email Address", p.email);
+    drawFieldRow(
+      "Physical Address",
+      `${p.physicalAddress.line1Street}, ${p.physicalAddress.line2TownSuburb}, ${p.physicalAddress.postalCode}, ${p.physicalAddress.province}`
+    );
+    y += 3;
+
+    // Section 2: Education & Qualifications
+    drawSectionHeader("2. Education & Qualifications");
+    const edu = data.educationAndQualifications;
+    drawFieldRow("Highest Grade", `${edu.highSchool.highestGradePassed} (Last Attended: ${edu.highSchool.lastYearOfAttendance})`);
+
+    if (edu.tertiaryQualifications && edu.tertiaryQualifications.length > 0) {
+      edu.tertiaryQualifications.forEach((q, idx) => {
+        drawFieldRow(
+          `Qualification #${idx + 1}`,
+          `${q.qualificationName || "Qualification"} — ${q.institutionName} (${q.yearObtained || "N/A"})`
+        );
+      });
+    } else {
+      drawFieldRow("Tertiary Quals", "None listed");
+    }
+
+    drawFieldRow("PSiRA Registration", edu.psira.registered === "Yes" ? `Yes — ${edu.psira.grade}` : "No");
+    drawFieldRow("Driver's Licence", edu.driversLicence);
+    drawFieldRow(
+      "Firearm Competency",
+      edu.firearmCompetency.competent === "Yes"
+        ? `Yes (${edu.firearmCompetency.firearmTypes.join(", ")})`
+        : "No"
+    );
+    y += 3;
+
+    // Section 3: Work Experience
+    drawSectionHeader("3. Work Experience");
+    const exp = data.experience;
+    drawFieldRow("Relevant Years", `${exp.yearsRelevant} year(s)`);
+    drawFieldRow("Recent Employer", exp.currentOrRecentEmployer);
+    drawFieldRow("Recent Position", `${exp.mostRecentPosition} (${exp.employmentPeriod})`);
+    drawFieldRow("Reference", `${exp.referenceName} (${exp.referencePhone})`);
+    drawFieldRow("Experience Summary", exp.summary);
+    y += 4;
+
+    // Section 4: POPIA & Terms Declaration
+    drawSectionHeader("4. Declaration & Recruitment Notice");
+    checkPageBreak(22);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.5);
+    doc.setTextColor(40, 40, 45);
+    const declarations = [
+      "[X] Applicant confirmed all provided information is true, accurate, and complete.",
+      "[X] Applicant consented to personal data processing in compliance with POPIA.",
+      "[X] Applicant acknowledged submission does not guarantee shortlisting or an interview.",
+      "NOTE: Certified supporting documents will only be requested if you are shortlisted."
+    ];
+    declarations.forEach(line => {
+      const wrapped = doc.splitTextToSize(line, pageWidth - margin * 2 - 4);
+      doc.text(wrapped, margin + 2, y);
+      y += wrapped.length * 4.5 + 1.5;
+    });
+
+    // Footer on all pages
+    const totalPages = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      doc.setDrawColor(210, 210, 215);
+      doc.line(margin, pageHeight - 13, pageWidth - margin, pageHeight - 13);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.setTextColor(120, 120, 130);
+      doc.text("Bonvinco Tactical Response • Powered by BlackLogic Technologies (Pty) Ltd", margin, pageHeight - 8);
+      doc.text(`Page ${i} of ${totalPages}`, pageWidth - margin - 18, pageHeight - 8);
+    }
+
+    doc.save(`${data.applicationId}_Bonvinco_Application.pdf`);
+  }
+
+  document.getElementById("reDownloadPdfBtn").addEventListener("click", () => {
+    if (lastSubmittedPayload) {
+      generateApplicationPDF(lastSubmittedPayload);
+    }
+  });
+
+  const form = document.getElementById("applicationForm");
+  const submitBtn = document.getElementById("submitBtn");
+  const errorAlert = document.getElementById("errorAlert");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errorAlert.className = "status-alert";
+    errorAlert.textContent = "";
+
+    const psiraStatus = document.getElementById("psiraStatus").value;
+    const psiraGrade = document.getElementById("psiraGrade").value;
+    if (psiraStatus === "Yes" && !psiraGrade) {
+      errorAlert.className = "status-alert error";
+      errorAlert.textContent = "Please select your PSiRA Grade before submitting.";
+      document.getElementById("psiraGrade").focus();
       return;
     }
-    status.style.color="var(--success)";
-    status.textContent=files.length===1
-      ? `✓ ${files[0].name}`
-      : `✓ ${files.length} files selected`;
-  });
-}
-bindFile("cv","cvStatus");
-bindFile("idDocument","idStatus");
-bindFile("qualificationDocument","qualificationStatus");
-bindFile("additionalDocuments","additionalStatus");
 
-/* Form submission */
-document.getElementById("applicationForm").addEventListener("submit",e=>{
-  e.preventDefault();
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Saving to Cloud & Preparing PDF...`;
 
-  if(!document.getElementById("consent").checked){
-    alert("Please confirm the application consent before submitting.");
-    return;
-  }
+    const applicationId = generateApplicationId();
+    const role = document.getElementById("jobTitleSelect").value;
+    const vacancyCode = document.getElementById("jobCode").value;
 
-  const role=jobSelect.value;
-  const code=jobCode.value;
+    const qualCards = [...document.querySelectorAll(".qual-card")];
+    const qualifications = qualCards.map((card, idx) => {
+      const instSelect = card.querySelector(".qual-institution").value;
+      const customInst = card.querySelector(".qual-custom-inst").value.trim();
+      const finalInstitution = instSelect === "Other" ? customInst : instSelect;
+      return {
+        entryNumber: idx + 1,
+        institutionName: finalInstitution || "Not Specified",
+        qualificationName: card.querySelector(".qual-name").value.trim(),
+        yearObtained: card.querySelector(".qual-year").value.trim()
+      };
+    }).filter(q => q.qualificationName !== "" || q.institutionName !== "Not Specified");
 
-  const files=[
-    ...document.getElementById("cv").files,
-    ...document.getElementById("idDocument").files,
-    ...document.getElementById("qualificationDocument").files,
-    ...document.getElementById("additionalDocuments").files
-  ];
+    const firearmCompetency = document.getElementById("firearmCompetency").value;
+    const firearmTypes = firearmCompetency === "Yes"
+      ? [...document.querySelectorAll('input[name="firearmTypes"]:checked')].map(cb => cb.value)
+      : [];
 
-  const fileNames=files.length ? files.map(f=>`- ${f.name}`).join("\n") : "- No files selected";
+    const payload = {
+      applicationId,
+      position: role,
+      vacancyCode,
+      status: "Submitted - Pending Review",
+      submittedAt: serverTimestamp(),
+      submittedAtISO: new Date().toISOString(),
+      personalInformation: {
+        name: document.getElementById("firstName").value.trim(),
+        surname: document.getElementById("surname").value.trim(),
+        idNumber: document.getElementById("idNumber").value.trim(),
+        gender: document.getElementById("gender").value,
+        phone: document.getElementById("phone").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        physicalAddress: {
+          line1Street: document.getElementById("addressLine1").value.trim(),
+          line2TownSuburb: document.getElementById("addressLine2").value.trim(),
+          postalCode: document.getElementById("postalCode").value.trim(),
+          province: document.getElementById("province").value
+        }
+      },
+      educationAndQualifications: {
+        highSchool: {
+          highestGradePassed: document.getElementById("highestGrade").value,
+          lastYearOfAttendance: document.getElementById("lastYearAttended").value
+        },
+        tertiaryQualifications: qualifications,
+        psira: {
+          registered: psiraStatus,
+          grade: psiraStatus === "Yes" ? psiraGrade : "N/A"
+        },
+        driversLicence: document.getElementById("driversLicence").value,
+        firearmCompetency: {
+          competent: firearmCompetency,
+          firearmTypes: firearmTypes.length ? firearmTypes : ["None"]
+        }
+      },
+      experience: {
+        yearsRelevant: document.getElementById("experienceYears").value || "0",
+        currentOrRecentEmployer: document.getElementById("currentEmployer").value.trim() || "N/A",
+        mostRecentPosition: document.getElementById("previousRole").value.trim() || "N/A",
+        employmentPeriod: document.getElementById("employmentPeriod").value.trim() || "N/A",
+        summary: document.getElementById("experience").value.trim(),
+        referenceName: document.getElementById("referenceName").value.trim() || "N/A",
+        referencePhone: document.getElementById("referencePhone").value.trim() || "N/A"
+      },
+      termsAccepted: {
+        informationTrue: document.getElementById("termTruth").checked,
+        popiaCompliance: document.getElementById("termPopia").checked,
+        noGuaranteeAcknowledged: document.getElementById("termNoGuarantee").checked
+      }
+    };
 
-  const data=
+    try {
+      // 1. Save to Firebase Realtime Database
+      await set(ref(db, `applications/${applicationId}`), payload);
+      lastSubmittedPayload = payload;
+
+      // 2. Automatically generate and download PDF once saved
+      generateApplicationPDF(payload);
+
+      // 3. Display on-screen confirmation
+      const qualText = qualifications.length
+        ? qualifications.map((q, i) => `  ${i + 1}. ${q.qualificationName} - ${q.institutionName} (${q.yearObtained || "N/A"})`).join("\n")
+        : "  None added";
+
+      const receiptText =
 `BONVINCO TACTICAL RESPONSE
-CANDIDATE APPLICATION SUMMARY
+OFFICIAL ONLINE APPLICATION RECEIPT
 -------------------------------------------
-APPLICATION ID: BTR-${Math.floor(Math.random()*900000)+100000}
-ROLE: ${role}
-VACANCY CODE: ${code}
+APPLICATION ID : ${applicationId}
+POSITION       : ${role}
+VACANCY CODE   : ${vacancyCode}
+DATE SUBMITTED : ${new Date().toLocaleString("en-ZA")}
 
 PERSONAL INFORMATION
-Name: ${document.getElementById("names").value} ${document.getElementById("surname").value}
-ID / Passport: ${document.getElementById("idNumber").value}
-Date of Birth: ${document.getElementById("dob").value}
-Age: ${document.getElementById("age").value}
-Phone: ${document.getElementById("phone").value}
-Email: ${document.getElementById("email").value}
-Address: ${document.getElementById("address").value || "N/A"}
+Full Name      : ${payload.personalInformation.name} ${payload.personalInformation.surname}
+ID Number      : ${payload.personalInformation.idNumber}
+Gender         : ${payload.personalInformation.gender}
+Phone          : ${payload.personalInformation.phone}
+Email          : ${payload.personalInformation.email}
+Address        : ${payload.personalInformation.physicalAddress.line1Street}, ${payload.personalInformation.physicalAddress.line2TownSuburb}, ${payload.personalInformation.physicalAddress.postalCode}, ${payload.personalInformation.physicalAddress.province}
 
-QUALIFICATION
-Highest Qualification: ${document.getElementById("highestQualification").value}
-Institution: ${document.getElementById("institution").value || "N/A"}
-Year Completed: ${document.getElementById("yearCompleted").value || "N/A"}
-PSiRA: ${document.getElementById("psira").value || "N/A"}
-Driver's Licence: ${document.getElementById("driversLicence").value || "N/A"}
-PDP: ${document.getElementById("pdp").value || "N/A"}
-Other Certifications: ${document.getElementById("certifications").value || "N/A"}
+EDUCATION & QUALIFICATIONS
+Highest Grade  : ${payload.educationAndQualifications.highSchool.highestGradePassed} (Last Year: ${payload.educationAndQualifications.highSchool.lastYearOfAttendance})
+Qualifications :
+${qualText}
+PSiRA Status   : ${psiraStatus} ${psiraStatus === "Yes" ? `(${psiraGrade})` : ""}
+Driver Licence : ${payload.educationAndQualifications.driversLicence}
+Firearm Comp.  : ${firearmCompetency} ${firearmTypes.length ? `(${firearmTypes.join(", ")})` : ""}
 
 EXPERIENCE
-Years: ${document.getElementById("experienceYears").value || "N/A"}
-Current/Most Recent Employer: ${document.getElementById("currentEmployer").value || "N/A"}
-Most Recent Position: ${document.getElementById("previousRole").value || "N/A"}
-Employment Period: ${document.getElementById("employmentPeriod").value || "N/A"}
-Work Experience:
-${document.getElementById("experience").value}
+Relevant Years : ${payload.experience.yearsRelevant}
+Recent Role    : ${payload.experience.mostRecentPosition} at ${payload.experience.currentOrRecentEmployer}
 
-Reference: ${document.getElementById("referenceName").value || "N/A"}
-Reference Phone: ${document.getElementById("referencePhone").value || "N/A"}
+NOTE: Supporting documents will only be requested if you are shortlisted.`;
 
-UPLOADED DOCUMENTS
-${fileNames}
+      document.getElementById("generatedAppIdDisplay").textContent = applicationId;
+      document.getElementById("receiptContent").textContent = receiptText;
+      document.getElementById("receiptSection").classList.add("show");
+      document.getElementById("receiptSection").scrollIntoView({ behavior: "smooth" });
 
-STATUS: PENDING REVIEW`;
+      submitBtn.innerHTML = `<i class="fas fa-check"></i> Saved & PDF Downloaded`;
+    } catch (err) {
+      console.error("Firebase Submission Error:", err);
+      errorAlert.className = "status-alert error";
+      errorAlert.textContent = `Submission failed: ${err.message}. Please check your internet connection or Firebase Realtime Database rules.`;
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = `<i class="fas fa-cloud-upload-alt"></i> Submit Application & Generate PDF`;
+    }
+  });
+</script>
 
-  document.getElementById("receiptContent").textContent=data;
-  document.getElementById("receiptSection").classList.add("show");
-  document.getElementById("receiptSection").scrollIntoView({behavior:"smooth"});
+<!-- UI LOGIC & DYNAMIC FORM CONTROLS -->
+<script>
+/* Navigation */
+const drawer = document.getElementById("drawer");
+const drawerToggle = document.getElementById("drawerToggle");
+drawerToggle.addEventListener("click", () => {
+  const open = drawer.classList.toggle("open");
+  drawerToggle.setAttribute("aria-expanded", String(open));
 });
 
-/* Download summary */
-function downloadReceipt(){
-  const blob=new Blob([document.getElementById("receiptContent").textContent],{type:"text/plain"});
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);
-  a.download="Bonvinco_Application_Summary.txt";
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
+/* Position Selection & Auto-PSiRA Logic */
+const params = new URLSearchParams(window.location.search);
+const requestedPosition = params.get("position");
+const requestedCode = params.get("code");
+const jobSelect = document.getElementById("jobTitleSelect");
+const jobCode = document.getElementById("jobCode");
+const psiraStatus = document.getElementById("psiraStatus");
+const psiraGradeBox = document.getElementById("psiraGradeBox");
+const psiraGrade = document.getElementById("psiraGrade");
+const psiraAutoNote = document.getElementById("psiraAutoNote");
 
-/* Bonvi Assistant */
-const chat=document.getElementById("bonvi-chat");
-const chatBody=document.getElementById("chatBody");
-const suggestions=document.getElementById("suggestions");
-
-document.getElementById("bonvi-btn").onclick=()=>{
-  const open=chat.style.display==="flex";
-  chat.style.display=open?"none":"flex";
-  document.getElementById("bonvi-btn").setAttribute("aria-expanded",String(!open));
-};
-document.getElementById("chatClose").onclick=()=>{
-  chat.style.display="none";
-  document.getElementById("bonvi-btn").setAttribute("aria-expanded","false");
-};
-
-function addBot(text){chatBody.innerHTML+=`<div class="bot">${text}</div>`;chatBody.scrollTop=chatBody.scrollHeight}
-function addUser(text){chatBody.innerHTML+=`<div class="user">${text}</div>`;chatBody.scrollTop=chatBody.scrollHeight}
-
-function send(type){
-  const labels={application:"Application",documents:"Documents",contact:"Contact"};
-  addUser(labels[type]||type);
-
-  if(type==="application"){
-    addBot(`Complete the application from top to bottom: <strong>Personal Information → Qualification → Experience → Document Uploads</strong>. Then confirm the consent box and submit.`);
-    showSuggestions(["documents","contact"]);
-  }else if(type==="documents"){
-    addBot(`Upload your <strong>CV</strong> and <strong>ID/Passport</strong> first. Qualification and additional documents can be added where applicable. The portal accepts common PDF, DOC/DOCX, JPG and PNG formats.`);
-    showSuggestions(["application","contact"]);
-  }else{
-    addBot(`For recruitment enquiries, please use the contact details provided by Bonvinco Tactical Response on the official website.`);
-    showSuggestions(["application","documents"]);
+function togglePsiraGrade() {
+  if (psiraStatus.value === "Yes") {
+    psiraGradeBox.classList.add("show");
+    psiraGrade.required = true;
+  } else {
+    psiraGradeBox.classList.remove("show");
+    psiraGrade.required = false;
+    psiraGrade.value = "";
   }
 }
-function showSuggestions(options){
-  suggestions.innerHTML="";
-  const labels={application:"Application",documents:"Documents",contact:"Contact"};
-  options.forEach(type=>{
-    const b=document.createElement("button");
-    b.type="button";b.textContent=labels[type];b.onclick=()=>send(type);
+
+function handlePositionChange() {
+  const option = jobSelect.options[jobSelect.selectedIndex];
+  jobCode.value = option?.dataset.code || "";
+
+  const box = document.getElementById("selectedRole");
+  if (jobSelect.value) {
+    document.getElementById("selectedPosition").textContent = jobSelect.value;
+    document.getElementById("selectedCode").textContent = jobCode.value || "—";
+    box.classList.add("show");
+  } else {
+    box.classList.remove("show");
+  }
+
+  const requiresPsira = ["Security Officer", "Tactical Responder"].includes(jobSelect.value);
+  if (requiresPsira) {
+    psiraStatus.value = "Yes";
+    psiraAutoNote.style.display = "block";
+  } else {
+    psiraAutoNote.style.display = "none";
+  }
+  togglePsiraGrade();
+}
+
+jobSelect.addEventListener("change", handlePositionChange);
+psiraStatus.addEventListener("change", togglePsiraGrade);
+
+if (requestedPosition) {
+  const option = [...jobSelect.options].find(o => o.value.toLowerCase() === requestedPosition.toLowerCase());
+  if (option) {
+    jobSelect.value = option.value;
+    handlePositionChange();
+  }
+} else if (requestedCode) {
+  const option = [...jobSelect.options].find(o => o.dataset.code === requestedCode);
+  if (option) {
+    jobSelect.value = option.value;
+    handlePositionChange();
+  }
+}
+
+/* Firearm Competency Checklist Toggle */
+const firearmCompetency = document.getElementById("firearmCompetency");
+const firearmChecklistBox = document.getElementById("firearmChecklistBox");
+firearmCompetency.addEventListener("change", () => {
+  if (firearmCompetency.value === "Yes") {
+    firearmChecklistBox.classList.add("show");
+  } else {
+    firearmChecklistBox.classList.remove("show");
+    document.querySelectorAll('input[name="firearmTypes"]').forEach(cb => cb.checked = false);
+  }
+});
+
+/* Dynamic Qualifications Builder (Universities & Colleges Droplist) */
+const saInstitutions = [
+  "University of Pretoria (UP)",
+  "University of the Witwatersrand (Wits)",
+  "University of Johannesburg (UJ)",
+  "University of South Africa (UNISA)",
+  "Tshwane University of Technology (TUT)",
+  "University of Cape Town (UCT)",
+  "Stellenbosch University (SU)",
+  "University of KwaZulu-Natal (UKZN)",
+  "North-West University (NWU)",
+  "University of the Free State (UFS)",
+  "Nelson Mandela University (NMU)",
+  "Vaal University of Technology (VUT)",
+  "Durban University of Technology (DUT)",
+  "Cape Peninsula University of Technology (CPUT)",
+  "Central University of Technology (CUT)",
+  "University of Limpopo (UL)",
+  "University of Venda (UNIVEN)",
+  "University of Mpumalanga (UMP)",
+  "Sol Plaatje University (SPU)",
+  "Walter Sisulu University (WSU)",
+  "Nkangala TVET College",
+  "Ekurhuleni East TVET College",
+  "Ekurhuleni West TVET College",
+  "Tshwane North TVET College",
+  "Tshwane South TVET College",
+  "Gert Sibande TVET College",
+  "Ehlanzeni TVET College",
+  "Majuba TVET College",
+  "Boston City Campus",
+  "Damelin",
+  "Rosebank College",
+  "SASSETA Accredited Training Provider",
+  "Other"
+];
+
+const qualificationsContainer = document.getElementById("qualificationsContainer");
+const addQualificationBtn = document.getElementById("addQualificationBtn");
+let qualCount = 0;
+
+function addQualificationCard(removable = true) {
+  qualCount++;
+  const card = document.createElement("div");
+  card.className = "qual-card";
+
+  const optionsHtml = saInstitutions.map(inst => `<option value="${inst}">${inst}</option>`).join("");
+
+  card.innerHTML = `
+    <div class="qual-card-header">
+      <span><i class="fas fa-graduation-cap" style="color:var(--gold)"></i> Qualification / Educational Entry</span>
+      ${removable ? `<button type="button" class="remove-qual-btn"><i class="fas fa-trash"></i> Remove</button>` : ""}
+    </div>
+    <div class="grid">
+      <div class="field">
+        <label>Institution Name (College / University)</label>
+        <select class="qual-institution">
+          <option value="">Select Institution</option>
+          ${optionsHtml}
+        </select>
+        <input type="text" class="qual-custom-inst" placeholder="Enter institution name" style="display:none;margin-top:8px">
+      </div>
+      <div class="field">
+        <label>Qualification Name</label>
+        <input type="text" class="qual-name" placeholder="e.g. National Diploma in Policing / Security Management">
+      </div>
+      <div class="field">
+        <label>Year Obtained</label>
+        <input type="number" class="qual-year" min="1960" max="2026" placeholder="e.g. 2024">
+      </div>
+    </div>
+  `;
+
+  const instSelect = card.querySelector(".qual-institution");
+  const customInput = card.querySelector(".qual-custom-inst");
+  instSelect.addEventListener("change", () => {
+    customInput.style.display = instSelect.value === "Other" ? "block" : "none";
+  });
+
+  if (removable) {
+    card.querySelector(".remove-qual-btn").addEventListener("click", () => card.remove());
+  }
+
+  qualificationsContainer.appendChild(card);
+}
+
+addQualificationCard(false);
+addQualificationBtn.addEventListener("click", () => addQualificationCard(true));
+
+/* Bonvi Assistant */
+const chat = document.getElementById("bonvi-chat");
+const chatBody = document.getElementById("chatBody");
+const suggestions = document.getElementById("suggestions");
+
+document.getElementById("bonvi-btn").onclick = () => {
+  const open = chat.style.display === "flex";
+  chat.style.display = open ? "none" : "flex";
+  document.getElementById("bonvi-btn").setAttribute("aria-expanded", String(!open));
+};
+document.getElementById("chatClose").onclick = () => {
+  chat.style.display = "none";
+  document.getElementById("bonvi-btn").setAttribute("aria-expanded", "false");
+};
+
+function addBot(text) { chatBody.innerHTML += `<div class="bot">${text}</div>`; chatBody.scrollTop = chatBody.scrollHeight; }
+function addUser(text) { chatBody.innerHTML += `<div class="user">${text}</div>`; chatBody.scrollTop = chatBody.scrollHeight; }
+
+function send(type) {
+  const labels = { application: "Application", documents: "Documents", contact: "Contact" };
+  addUser(labels[type] || type);
+
+  if (type === "application") {
+    addBot(`Complete all sections: <strong>Position → Personal Information → Education & Qualification → Work Experience</strong>, accept the POPIA terms, and submit. Your PDF receipt will download automatically once saved.`);
+    showSuggestions(["documents", "contact"]);
+  } else if (type === "documents") {
+    addBot(`No documents need to be uploaded now. Certified copies of your ID, CV, PSiRA, and qualifications are <strong>only requested if you are shortlisted</strong>.`);
+    showSuggestions(["application", "contact"]);
+  } else {
+    addBot(`Keep your downloaded PDF and <strong>Application ID</strong> safe after submitting. Our HR team will contact shortlisted candidates directly.`);
+    showSuggestions(["application", "documents"]);
+  }
+}
+function showSuggestions(options) {
+  suggestions.innerHTML = "";
+  const labels = { application: "Application", documents: "Documents", contact: "Contact" };
+  options.forEach(type => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = labels[type]; b.onclick = () => send(type);
     suggestions.appendChild(b);
   });
 }
-addBot(`Hi 👋 I'm Bonvi. I can help you understand the application process and document uploads.`);
+addBot(`Hi 👋 I'm Bonvi. Ask me about the application process or document requirements.`);
 </script>
 </body>
 </html>

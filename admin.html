@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bonvinco Tactical Response | Command & Admin Dashboard</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0A0A0F">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    :root {
+      --gold: #FFD700;
+      --gold-dark: #C9A900;
+      --bg: #08080D;
+      --panel: #12121A;
+      --panel2: #0C0C12;
+      --border: #272732;
+      --border-gold: rgba(255, 215, 0, 0.25);
+      --text: #F5F5F7;
+      --muted: #A4A4B2;
+      --success: #38D989;
+      --warn: #FFB020;
+      --danger: #FF5C5C;
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 50% -15%, rgba(255, 215, 0, 0.09), transparent 45%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    button, input, select, textarea { font: inherit; }
+
+    :focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================
+       LOGIN SCREEN
+    ========================================================= */
+    #authScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .login-card {
+      width: min(440px, 100%);
+      background: linear-gradient(160deg, rgba(255, 215, 0, 0.04), transparent 45%), var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+    }
+
+    .login-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--gold);
+      color: #000;
+      font-size: 0.7rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .login-card h1 {
+      margin: 16px 0 6px;
+      font-size: 1.65rem;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .login-card p {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--gold);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 12px 14px;
+      background: #06060A;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: #fff;
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--gold);
+      outline: none;
+    }
+
+    .btn-gold {
+      width: 100%;
+      padding: 13px 18px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--gold);
+      color: #000;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: 0.2s ease;
+    }
+
+    .btn-gold:hover { background: var(--gold-dark); }
+    .btn-gold:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .auth-error {
+      display: none;
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: rgba(255, 92, 92, 0.14);
+      border: 1px solid var(--danger);
+      color: #ffb6b6;
+      font-size: 0.82rem;
+    }
+
+    .auth-error.show { display: block; }
+
+    /* =========================================================
+       DASHBOARD SHELL
+    ========================================================= */
+    #dashboardShell { display: none; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(10, 10, 15, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-left .tag {
+      background: var(--gold);
+      color: #000;
+      font-weight: 900;
+      font-size: 0.7rem;
+      padding: 5px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .brand-left strong {
+      font-size: 1rem;
+      letter-spacing: 0.5px;
+    }
+
+    .admin-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .role-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 217, 137, 0.12);
+      border: 1px solid rgba(56, 217, 137, 0.35);
+      color: var(--success);
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+
+    .btn-outline {
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .wrap {
+      width: min(1320px, calc(100% - 32px));
+      margin: 28px auto 70px;
+    }
+
+    /* KPI Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .stat-card small {
+      color: var(--muted);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 700;
+    }
+
+    .stat-card .num {
+      margin-top: 8px;
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn.active {
+      background: var(--gold);
+      color: #000;
+      border-color: var(--gold);
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .filters input, .filters select {
+      padding: 10px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: #fff;
+      min-width: 190px;
+    }
+
+    /* Cards / Tables */
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .candidate-list, .enquiry-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .record-card {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .record-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      margin-bottom: 12px;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 0.78rem;
+      background: rgba(255, 215, 0, 0.14);
+      border: 1px solid var(--border-gold);
+      color: var(--gold);
+    }
+
+    .score-pill {
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      background: rgba(56, 217, 137, 0.14);
+      color: var(--success);
+    }
+
+    .status-tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(255, 176, 32, 0.14);
+      color: var(--warn);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px 16px;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+    }
+
+    .meta-item strong {
+      display: block;
+      color: var(--muted);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+
+    .score-breakdown {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 0.76rem;
+    }
+
+    .score-chip {
+      background: #161620;
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 6px;
+      color: var(--muted);
+    }
+
+    .score-chip b { color: #fff; }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-action {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--gold);
+      background: var(--gold);
+      color: #000;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+    }
+
+    .btn-action:hover { background: var(--gold-dark); }
+
+    .btn-secondary {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #161620;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+
+    .desc-box {
+      background: #08080C;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: #E2E2EC;
+      margin-bottom: 14px;
+      white-space: pre-wrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================
+       FIREBASE AUTHENTICATION LOGIN SCREEN
+  ======================================================== -->
+  <section id="authScreen">
+    <form class="login-card" id="loginForm">
+      <span class="login-badge"><i class="fas fa-shield-halved"></i> Bonvinco Command</span>
+      <h1>Admin Sign In</h1>
+      <p>Sign in with your authorized Bonvinco administrator account (<strong>admin@bonvinco.com</strong>) to access cloud applications and enquiries.</p>
+
+      <div class="field">
+        <label for="loginEmail">Admin Email</label>
+        <input id="loginEmail" type="email" value="admin@bonvinco.com" required autocomplete="username">
+      </div>
+
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" placeholder="Enter password" required autocomplete="current-password">
+      </div>
+
+      <button class="btn-gold" id="loginBtn" type="submit">
+        <i class="fas fa-right-to-bracket"></i> Authenticate &amp; Load Dashboard
+      </button>
+
+      <div class="auth-error" id="authError"></div>
+    </form>
+  </section>
+
+
+  <!-- =======================================================
+       AUTHENTICATED ADMIN DASHBOARD
+  ======================================================== -->
+  <div id="dashboardShell">
+    <header class="topbar">
+      <div class="brand-left">
+        <span class="tag">BTR Ops</span>
+        <strong>Bonvinco Tactical Response — Admin Dashboard</strong>
+      </div>
+      <div class="admin-meta">
+        <span id="adminUserLabel">admin@bonvinco.com</span>
+        <span class="role-pill" id="adminRoleBadge">super_admin • active</span>
+        <button class="btn-outline" id="logoutBtn" type="button">
+          <i class="fas fa-right-from-bracket"></i> Sign Out
+        </button>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- KPI Summary -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <small>Total Applications</small>
+          <div class="num" id="statApps">0</div>
+        </div>
+        <div class="stat-card">
+          <small>Top Candidate Score</small>
+          <div class="num" id="statTopScore">0/100</div>
+        </div>
+        <div class="stat-card">
+          <small>Total Enquiries</small>
+          <div class="num" id="statEnquiries">0</div>
+        </div>
+        <div class="stat-card">
+          <small>Unread Enquiries</small>
+          <div class="num" id="statUnread">0</div>
+        </div>
+      </section>
+
+      <!-- Navigation Tabs -->
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" id="tabCandidatesBtn" type="button">
+          <i class="fas fa-users-gear"></i> Ranked Applications
+        </button>
+        <button class="tab-btn" id="tabEnquiriesBtn" type="button">
+          <i class="fas fa-envelope-open-text"></i> Consultation Enquiries
+        </button>
+      </div>
+
+      <!-- TAB 1: INTELLIGENT CANDIDATE RANKING -->
+      <section class="panel" id="candidatesPanel">
+        <div class="toolbar">
+          <div class="filters">
+            <input id="candidateSearch" type="search" placeholder="Search name, ID number, qualification, PSiRA...">
+            <select id="positionFilter">
+              <option value="">All Positions</option>
+              <option value="Security Officer">Security Officer</option>
+              <option value="Office Administrator">Office Administrator</option>
+              <option value="Control Room Operator">Control Room Operator</option>
+              <option value="Tactical Responder">Tactical Responder</option>
+              <option value="Tactical Driver">Tactical Driver</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="candidate-list" id="candidateList">
+          <div class="empty-state">Loading applications from cloud...</div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CONSULTATION ENQUIRIES -->
+      <section class="panel" id="enquiriesPanel" style="display:none;">
+        <div class="toolbar">
+          <div class="filters">
+            <input id="enquirySearch" type="search" placeholder="Search reference (e.g. BTR-ENQ-2026-956101), name, company, title...">
+          </div>
+        </div>
+
+        <div class="enquiry-list" id="enquiryList">
+          <div class="empty-state">Loading enquiries from cloud...</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+  <!-- =======================================================
+       FIREBASE AUTH + REALTIME DB + INTELLIGENT RANKING
+  ======================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      get,
+      onValue,
+      update
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDraM9yKzxvNC8TJQa7yuS6-3vpAerSG9Q",
+      authDomain: "bonvinco-43522.firebaseapp.com",
+      databaseURL: "https://bonvinco-43522-default-rtdb.firebaseio.com",
+      projectId: "bonvinco-43522",
+      storageBucket: "bonvinco-43522.firebasestorage.app",
+      messagingSenderId: "1035488489997",
+      appId: "1:1035488489997:web:03ab7d0ba64dced725db44",
+      measurementId: "G-PN9BTTFX30"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const authScreen = document.getElementById("authScreen");
+    const dashboardShell = document.getElementById("dashboardShell");
+    const loginForm = document.getElementById("loginForm");
+    const loginBtn = document.getElementById("loginBtn");
+    const authError = document.getElementById("authError");
+
+    let allApplications = [];
+    let allEnquiries = [];
+    let unsubApps = null;
+    let unsubEnq = null;
+
+    function showAuthError(msg) {
+      authError.textContent = msg;
+      authError.classList.add("show");
+    }
+
+    function clearAuthError() {
+      authError.textContent = "";
+      authError.classList.remove("show");
+    }
+
+    /* Sign In & Verify users/{uid} */
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAuthError();
+      loginBtn.disabled = true;
+      loginBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Verifying Credentials...`;
+
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        const uid = cred.user.uid;
+        const userSnap = await get(ref(db, `users/${uid}`));
+
+        if (!userSnap.exists()) {
+          await signOut(auth);
+          showAuthError(`Access denied: No user record found under users/${uid}.`);
+          return;
+        }
+
+        const profile = userSnap.val();
+        if (profile.role !== "super_admin" || profile.status !== "active") {
+          await signOut(auth);
+          showAuthError(`Access denied: Role "${profile.role || "none"}" or status "${profile.status || "inactive"}" is not authorized.`);
+          return;
+        }
+      } catch (err) {
+        showAuthError(err.message || "Authentication failed.");
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.innerHTML = `<i class="fas fa-right-to-bracket"></i> Authenticate &amp; Load Dashboard`;
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      if (unsubApps) unsubApps();
+      if (unsubEnq) unsubEnq();
+      await signOut(auth);
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        authScreen.style.display = "flex";
+        dashboardShell.style.display = "none";
+        return;
+      }
+
+      const userSnap = await get(ref(db, `users/${user.uid}`));
+      const profile = userSnap.exists() ? userSnap.val() : null;
+
+      if (!profile || profile.role !== "super_admin" || profile.status !== "active") {
+        authScreen.style.display = "flex";
+        dashboardShell.style.display = "none";
+        showAuthError("Account is not an active super_admin.");
+        return;
+      }
+
+      document.getElementById("adminUserLabel").textContent = `${profile.email || user.email} (${user.uid})`;
+      document.getElementById("adminRoleBadge").textContent = `${profile.role} • ${profile.status}`;
+
+      authScreen.style.display = "none";
+      dashboardShell.style.display = "block";
+      startRealtimeListeners();
+    });
+
+    /* =======================================================
+       INTELLIGENT CANDIDATE SCORING ENGINE (0 - 100 PTS)
+       - Qualification: up to 30 pts
+       - PSiRA + Grade: up to 30 pts
+       - Firearm Competency: up to 25 pts
+       - Driver's Licence: up to 15 pts
+    ======================================================= */
+    function scoreCandidate(appData) {
+      const edu = appData.educationAndQualifications || {};
+      const highSchool = edu.highSchool || {};
+      const quals = Array.isArray(edu.tertiaryQualifications) ? edu.tertiaryQualifications : [];
+      const psira = edu.psira || {};
+      const firearm = edu.firearmCompetency || {};
+
+      // 1. Qualification Score (Max 30)
+      let qualScore = 0;
+      const gradeStr = (highSchool.highestGradePassed || "").toLowerCase();
+      if (gradeStr.includes("12") || gradeStr.includes("matric")) qualScore += 10;
+      else if (gradeStr.includes("11") || gradeStr.includes("10")) qualScore += 6;
+
+      if (quals.length > 0) {
+        qualScore += Math.min(20, quals.length * 12);
+        const combinedNames = quals.map(q => (q.qualificationName || "").toLowerCase()).join(" ");
+        if (combinedNames.includes("degree") || combinedNames.includes("bachelor") || combinedNames.includes("diploma")) {
+          qualScore = Math.min(30, qualScore + 6);
+        }
+      }
+      qualScore = Math.min(30, qualScore);
+
+      // 2. PSiRA & Grade Score (Max 30)
+      let psiraScore = 0;
+      if ((psira.registered || "").toLowerCase() === "yes") {
+        psiraScore += 15;
+        const gradeMap = {
+          "grade a": 15,
+          "grade b": 13,
+          "grade c": 11,
+          "grade d": 8,
+          "grade e": 6
+        };
+        const gKey = (psira.grade || "").toLowerCase().trim();
+        psiraScore += gradeMap[gKey] ?? 5;
+      }
+      psiraScore = Math.min(30, psiraScore);
+
+      // 3. Firearm Competency Score (Max 25)
+      let firearmScore = 0;
+      if ((firearm.competent || "").toLowerCase() === "yes") {
+        firearmScore += 10;
+        const types = Array.isArray(firearm.firearmTypes)
+          ? firearm.firearmTypes.filter(t => t && t.toLowerCase() !== "none")
+          : [];
+        firearmScore += Math.min(15, types.length * 5);
+      }
+      firearmScore = Math.min(25, firearmScore);
+
+      // 4. Driver's Licence Score (Max 15)
+      let driverScore = 0;
+      if ((edu.driversLicence || "").toLowerCase() === "yes") {
+        driverScore = 15;
+      }
+
+      const total = qualScore + psiraScore + firearmScore + driverScore;
+
+      return {
+        total,
+        qualScore,
+        psiraScore,
+        firearmScore,
+        driverScore
+      };
+    }
+
+    function startRealtimeListeners() {
+      if (unsubApps) unsubApps();
+      if (unsubEnq) unsubEnq();
+
+      unsubApps = onValue(ref(db, "applications"), (snap) => {
+        const raw = snap.val() || {};
+        allApplications = Object.entries(raw).map(([key, val]) => {
+          const item = { id: key, ...val };
+          item.ranking = scoreCandidate(item);
+          return item;
+        });
+
+        // Sort highest score first
+        allApplications.sort((a, b) => b.ranking.total - a.ranking.total);
+        updateStats();
+        renderCandidates();
+      });
+
+      unsubEnq = onValue(ref(db, "consultations"), (snap) => {
+        const raw = snap.val() || {};
+        allEnquiries = Object.entries(raw).map(([key, val]) => ({
+          id: key,
+          ...val
+        }));
+        allEnquiries.sort((a, b) => (b.submittedAtISO || "").localeCompare(a.submittedAtISO || ""));
+        updateStats();
+        renderEnquiries();
+      });
+    }
+
+    function updateStats() {
+      document.getElementById("statApps").textContent = allApplications.length;
+      const top = allApplications.length ? allApplications[0].ranking.total : 0;
+      document.getElementById("statTopScore").textContent = `${top}/100`;
+      document.getElementById("statEnquiries").textContent = allEnquiries.length;
+      const unread = allEnquiries.filter(e => (e.status || "").toLowerCase().includes("unread") || !e.status).length;
+      document.getElementById("statUnread").textContent = unread;
+    }
+
+    function buildDocumentRequestMailto(cand) {
+      const p = cand.personalInformation || {};
+      const to = p.email || "";
+      const fullName = `${p.name || ""} ${p.surname || ""}`.trim() || "Candidate";
+      const subject = encodeURIComponent(
+        `Bonvinco Tactical Response — Supporting Documents Request (${cand.applicationId || cand.id})`
+      );
+      const body = encodeURIComponent(
+        `Dear ${fullName},\n\n` +
+        `Thank you for applying for the position of ${cand.position || "Role"} (${cand.vacancyCode || ""}) with Bonvinco Tactical Response.\n` +
+        `Application ID: ${cand.applicationId || cand.id}\n\n` +
+        `Please reply to this email (from admin@bonvinco.com) with clear/certified copies of the following supporting documents:\n` +
+        `1. South African ID / Passport Copy\n` +
+        `2. Updated CV / Curriculum Vitae\n` +
+        `3. PSiRA Registration Certificate (if applicable)\n` +
+        `4. Firearm Competency Certificate(s) & Driver's Licence (if applicable)\n` +
+        `5. Matric / Highest Qualification Certificates\n\n` +
+        `Kind regards,\n` +
+        `Bonvinco Tactical Response Recruitment\n` +
+        `admin@bonvinco.com`
+      );
+      return `mailto:${encodeURIComponent(to)}?subject=${subject}&body=${body}`;
+    }
+
+    function buildEnquiryReplyMailto(enq) {
+      const to = enq.email || "";
+      const refId = enq.consultationId || enq.id;
+      const subject = encodeURIComponent(
+        `Re: ${enq.title || "Security Consultation"} [${refId}] — Bonvinco Tactical Response`
+      );
+      const body = encodeURIComponent(
+        `Dear ${enq.nameAndSurname || "Client"},\n\n` +
+        `Thank you for contacting Bonvinco Tactical Response regarding "${enq.title || "your enquiry"}" (Reference: ${refId}).\n\n` +
+        `[Enter your consultation response here]\n\n` +
+        `Kind regards,\n` +
+        `Bonvinco Tactical Response Operations\n` +
+        `admin@bonvinco.com | 087 149 4670 | 083 621 7499`
+      );
+      return `mailto:${encodeURIComponent(to)}?subject=${subject}&body=${body}`;
+    }
+
+    function renderCandidates() {
+      const q = document.getElementById("candidateSearch").value.trim().toLowerCase();
+      const posFilter = document.getElementById("positionFilter").value;
+      const container = document.getElementById("candidateList");
+
+      const filtered = allApplications.filter(c => {
+        if (posFilter && c.position !== posFilter) return false;
+        if (!q) return true;
+        const p = c.personalInformation || {};
+        const edu = c.educationAndQualifications || {};
+        const qualsText = (edu.tertiaryQualifications || []).map(x => `${x.qualificationName} ${x.institutionName}`).join(" ");
+        const blob = [
+          c.applicationId, c.id, c.position, p.name, p.surname, p.idNumber, p.email, p.phone,
+          edu.highSchool?.highestGradePassed, qualsText, edu.psira?.grade, edu.driversLicence
+        ].join(" ").toLowerCase();
+        return blob.includes(q);
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state">No matching candidate applications found.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((c, idx) => {
+        const p = c.personalInformation || {};
+        const addr = p.physicalAddress || {};
+        const edu = c.educationAndQualifications || {};
+        const psira = edu.psira || {};
+        const firearm = edu.firearmCompetency || {};
+        const exp = c.experience || {};
+        const r = c.ranking;
+
+        const qualsSummary = (edu.tertiaryQualifications && edu.tertiaryQualifications.length)
+          ? edu.tertiaryQualifications.map(x => `${x.qualificationName} (${x.institutionName}, ${x.yearObtained || "N/A"})`).join("; ")
+          : "None listed";
+
+        const firearmSummary = firearm.competent === "Yes"
+          ? `Yes — ${(firearm.firearmTypes || []).join(", ") || "Specified"}`
+          : "No";
+
+        const mailHref = buildDocumentRequestMailto(c);
+
+        return `
+          <article class="record-card">
+            <div class="record-top">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span class="rank-badge"><i class="fas fa-trophy"></i> Rank #${idx + 1}</span>
+                <span class="score-pill">AI Score: ${r.total} / 100</span>
+                <strong>${p.name || ""} ${p.surname || ""}</strong>
+                <span style="color:var(--muted);font-size:0.8rem;">• ${c.position || "N/A"} (${c.applicationId || c.id})</span>
+              </div>
+              <span class="status-tag">${c.status || "Pending Review"}</span>
+            </div>
+
+            <div class="score-breakdown">
+              <span class="score-chip">Qualification: <b>${r.qualScore}/30</b></span>
+              <span class="score-chip">PSiRA &amp; Grade: <b>${r.psiraScore}/30</b></span>
+              <span class="score-chip">Firearm: <b>${r.firearmScore}/25</b></span>
+              <span class="score-chip">Driver Licence: <b>${r.driverScore}/15</b></span>
+            </div>
+
+            <div class="meta-grid">
+              <div class="meta-item"><strong>ID Number &amp; Gender</strong>${p.idNumber || "N/A"} • ${p.gender || "N/A"}</div>
+              <div class="meta-item"><strong>Contact</strong>${p.phone || "N/A"} • ${p.email || "N/A"}</div>
+              <div class="meta-item"><strong>Physical Address</strong>${[addr.line1Street, addr.line2TownSuburb, addr.postalCode, addr.province].filter(Boolean).join(", ") || "N/A"}</div>
+              <div class="meta-item"><strong>High School</strong>${edu.highSchool?.highestGradePassed || "N/A"} (${edu.highSchool?.lastYearOfAttendance || "N/A"})</div>
+              <div class="meta-item"><strong>Tertiary Qualifications</strong>${qualsSummary}</div>
+              <div class="meta-item"><strong>PSiRA / Driver / Firearm</strong>PSiRA: ${psira.registered === "Yes" ? psira.grade : "No"} | Licence: ${edu.driversLicence || "N/A"} | Firearm: ${firearmSummary}</div>
+              <div class="meta-item"><strong>Experience</strong>${exp.yearsRelevant || 0} yr(s) — ${exp.mostRecentPosition || "N/A"} at ${exp.currentOrRecentEmployer || "N/A"}</div>
+            </div>
+
+            <div class="actions-row">
+              <a class="btn-action" href="${mailHref}" data-req-doc="${c.id}">
+                <i class="fas fa-envelope-circle-check"></i> Request Documents via Email (admin@bonvinco.com)
+              </a>
+              <button class="btn-secondary" type="button" data-mark-shortlist="${c.id}">
+                <i class="fas fa-user-check"></i> Mark Shortlisted
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      container.querySelectorAll("[data-req-doc]").forEach(link => {
+        link.addEventListener("click", async () => {
+          const id = link.getAttribute("data-req-doc");
+          await update(ref(db, `applications/${id}`), { status: "Documents Requested" });
+        });
+      });
+
+      container.querySelectorAll("[data-mark-shortlist]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-mark-shortlist");
+          await update(ref(db, `applications/${id}`), { status: "Shortlisted" });
+        });
+      });
+    }
+
+    function renderEnquiries() {
+      const q = document.getElementById("enquirySearch").value.trim().toLowerCase();
+      const container = document.getElementById("enquiryList");
+
+      const filtered = allEnquiries.filter(e => {
+        if (!q) return true;
+        const blob = [
+          e.consultationId, e.id, e.nameAndSurname, e.companyName,
+          e.email, e.cellphoneNumber, e.title, e.enquiryDescription
+        ].join(" ").toLowerCase();
+        return blob.includes(q);
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state">No consultation enquiries found.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(e => {
+        const refId = e.consultationId || e.id;
+        const replyHref = buildEnquiryReplyMailto(e);
+        return `
+          <article class="record-card">
+            <div class="record-top">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span class="rank-badge"><i class="fas fa-hashtag"></i> ${refId}</span>
+                <strong>${e.title || "Consultation Enquiry"}</strong>
+              </div>
+              <span class="status-tag">${e.status || "New - Unread"}</span>
+            </div>
+
+            <div class="meta-grid">
+              <div class="meta-item"><strong>Name &amp; Surname</strong>${e.nameAndSurname || "N/A"}</div>
+              <div class="meta-item"><strong>Company Name</strong>${e.companyName || "N/A"}</div>
+              <div class="meta-item"><strong>Email</strong>${e.email || "N/A"}</div>
+              <div class="meta-item"><strong>Cellphone Number</strong>${e.cellphoneNumber || "N/A"}</div>
+            </div>
+
+            <div class="desc-box">${e.enquiryDescription || ""}</div>
+
+            <div class="actions-row">
+              <a class="btn-action" href="${replyHref}" data-reply-enq="${e.id}">
+                <i class="fas fa-reply"></i> Respond via Email (admin@bonvinco.com)
+              </a>
+              <button class="btn-secondary" type="button" data-mark-resolved="${e.id}">
+                <i class="fas fa-check-double"></i> Mark Responded
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      container.querySelectorAll("[data-reply-enq]").forEach(link => {
+        link.addEventListener("click", async () => {
+          const id = link.getAttribute("data-reply-enq");
+          await update(ref(db, `consultations/${id}`), { status: "Email Reply Opened" });
+        });
+      });
+
+      container.querySelectorAll("[data-mark-resolved]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-mark-resolved");
+          await update(ref(db, `consultations/${id}`), { status: "Responded" });
+        });
+      });
+    }
+
+    /* Tab Switching & Search Filters */
+    const tabCandidatesBtn = document.getElementById("tabCandidatesBtn");
+    const tabEnquiriesBtn = document.getElementById("tabEnquiriesBtn");
+    const candidatesPanel = document.getElementById("candidatesPanel");
+    const enquiriesPanel = document.getElementById("enquiriesPanel");
+
+    tabCandidatesBtn.addEventListener("click", () => {
+      tabCandidatesBtn.classList.add("active");
+      tabEnquiriesBtn.classList.remove("active");
+      candidatesPanel.style.display = "block";
+      enquiriesPanel.style.display = "none";
+    });
+
+    tabEnquiriesBtn.addEventListener("click", () => {
+      tabEnquiriesBtn.classList.add("active");
+      tabCandidatesBtn.classList.remove("active");
+      enquiriesPanel.style.display = "block";
+      candidatesPanel.style.display = "none";
+    });
+
+    document.getElementById("candidateSearch").addEventListener("input", renderCandidates);
+    document.getElementById("positionFilter").addEventListener("change", renderCandidates);
+    document.getElementById("enquirySearch").addEventListener("input", renderEnquiries);
+  </script>
+</body>
+</html>

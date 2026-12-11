@@ -44,6 +44,8 @@
   --muted:#b8b8c2;
   --border:rgba(255,215,0,.18);
   --shadow:0 18px 45px rgba(0,0,0,.42);
+  --success:#38d989;
+  --danger:#ff5c5c;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -55,7 +57,7 @@ body{
   min-height:100vh;
 }
 a{color:inherit}
-button,a{ -webkit-tap-highlight-color:transparent }
+button,a,input,select,textarea{ -webkit-tap-highlight-color:transparent;font:inherit }
 
 /* NAV */
 .drawer-toggle{
@@ -65,7 +67,7 @@ button,a{ -webkit-tap-highlight-color:transparent }
   box-shadow:0 8px 25px rgba(0,0,0,.45);
 }
 .drawer-toggle:focus-visible,.apply-btn:focus-visible,.dossier-btn:focus-visible,
-.drawer-item:focus-visible,.close-modal:focus-visible{
+.drawer-item:focus-visible,.close-modal:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{
   outline:3px solid #fff;outline-offset:3px;
 }
 .drawer{
@@ -112,7 +114,7 @@ button,a{ -webkit-tap-highlight-color:transparent }
 .hero-link:hover{transform:translateY(-2px)}
 
 /* JOB GRID */
-.section-wrap{max-width:1250px;margin:auto;padding:20px 24px 70px}
+.section-wrap{max-width:1250px;margin:auto;padding:20px 24px 60px}
 .section-heading{text-align:center;margin:20px auto 30px}
 .section-heading h2{margin:0;color:#fff;font-size:clamp(1.7rem,4vw,2.5rem)}
 .section-heading p{color:var(--muted);margin:9px auto 0;max-width:720px;line-height:1.6}
@@ -137,8 +139,9 @@ button,a{ -webkit-tap-highlight-color:transparent }
 .card:hover .job-image{transform:scale(1.035)}
 .job-code{
   position:absolute;left:12px;bottom:12px;
-  background:rgba(0,0,0,.78);color:#fff;padding:6px 9px;
-  border-radius:5px;font:700 .7rem/1 "Courier New",monospace;
+  background:rgba(0,0,0,.82);color:var(--gold);padding:6px 10px;
+  border-radius:5px;font:700 .72rem/1 "Courier New",monospace;
+  border:1px solid rgba(255,215,0,.3);
 }
 .card-content{padding:20px;display:flex;flex-direction:column;flex:1}
 .job-title{display:flex;align-items:flex-start;gap:10px;color:var(--gold);font-size:1.2rem;font-weight:900}
@@ -153,10 +156,15 @@ button,a{ -webkit-tap-highlight-color:transparent }
 .neutral{background:#00d4ff;color:#000}
 .dossier{
   background:#f8f8f8;color:#151515;border-left:4px solid var(--gold);
-  border-radius:6px;padding:14px;font:.82rem/1.7 "Courier New",monospace;
+  border-radius:6px;padding:14px;font:.8rem/1.65 "Courier New",monospace;
   margin-bottom:18px;
 }
-.dossier h3{font-size:.8rem;margin:0 0 8px;border-bottom:1px solid #ddd;padding-bottom:6px}
+.dossier h3{font-size:.78rem;margin:0 0 8px;border-bottom:1px solid #ddd;padding-bottom:6px}
+.empty-jobs{
+  grid-column:1/-1;
+  background:var(--card);border:1px dashed var(--border);
+  border-radius:14px;padding:42px 24px;text-align:center;color:var(--muted);
+}
 .job-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:auto}
 .apply-btn,.dossier-btn{
   display:inline-flex;align-items:center;justify-content:center;gap:7px;
@@ -170,7 +178,7 @@ button,a{ -webkit-tap-highlight-color:transparent }
 
 /* APPLICATION INFO */
 .apply-strip{
-  max-width:1250px;margin:0 auto 70px;padding:0 24px;
+  max-width:1250px;margin:0 auto 55px;padding:0 24px;
 }
 .apply-panel{
   border:1px solid var(--border);border-radius:16px;
@@ -179,6 +187,71 @@ button,a{ -webkit-tap-highlight-color:transparent }
 }
 .apply-panel h2{margin:0 0 8px;color:var(--gold)}
 .apply-panel p{margin:0 auto 18px;color:var(--muted);max-width:760px;line-height:1.65}
+
+/* ADMIN JOB POSTER AT BOTTOM */
+.admin-section{
+  max-width:1250px;margin:0 auto 75px;padding:0 24px;
+}
+.admin-box{
+  background:linear-gradient(180deg,var(--card2),var(--card));
+  border:1px solid var(--border);border-radius:16px;
+  padding:28px;box-shadow:var(--shadow);
+}
+.admin-head{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+  margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.08);
+}
+.admin-head h2{margin:0;color:var(--gold);font-size:1.35rem;display:flex;align-items:center;gap:10px}
+.admin-head p{margin:4px 0 0;color:var(--muted);font-size:.85rem}
+.admin-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;
+}
+.field{margin-bottom:14px}
+.field.full{grid-column:1/-1}
+.field label{
+  display:block;margin-bottom:6px;color:var(--gold);
+  font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.6px;
+}
+.field input,.field select,.field textarea{
+  width:100%;padding:12px 14px;border-radius:9px;
+  border:1px solid #2e2e3b;background:#07070c;color:#fff;
+}
+.field input[readonly]{
+  background:#050508;color:var(--gold);font-family:"Courier New",monospace;font-weight:800;
+}
+.field textarea{min-height:95px;resize:vertical}
+.code-row{display:flex;gap:8px;align-items:center}
+.code-row input{flex:1}
+.regen-btn{
+  padding:12px 13px;border-radius:9px;border:1px solid #3b3b49;
+  background:#14141d;color:var(--gold);cursor:pointer;font-weight:800;
+}
+.regen-btn:hover{border-color:var(--gold)}
+.admin-btn{
+  padding:12px 20px;border:0;border-radius:9px;
+  background:var(--gold);color:#000;font-weight:900;
+  text-transform:uppercase;letter-spacing:.7px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;
+}
+.admin-btn:hover{background:var(--gold-dark)}
+.admin-btn:disabled{opacity:.6;cursor:not-allowed}
+.admin-btn-outline{
+  padding:10px 16px;border-radius:9px;border:1px solid #3b3b49;
+  background:transparent;color:#fff;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;
+}
+.admin-btn-outline:hover{border-color:var(--gold);color:var(--gold)}
+.admin-msg{
+  margin-top:12px;font-size:.84rem;font-weight:700;display:none;
+}
+.admin-msg.show{display:block}
+.admin-msg.ok{color:var(--success)}
+.admin-msg.err{color:var(--danger)}
+.session-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+  background:rgba(56,217,137,.08);border:1px solid rgba(56,217,137,.3);
+  padding:12px 16px;border-radius:10px;margin-bottom:18px;font-size:.84rem;
+}
 
 /* MODAL */
 .modal-backdrop{
@@ -197,9 +270,14 @@ button,a{ -webkit-tap-highlight-color:transparent }
 }
 .modal-body{color:#ccc;line-height:1.7}
 .modal-body strong{color:#fff}
+.modal-preview-img{
+  width:100%;max-height:210px;object-fit:cover;border-radius:10px;margin:12px 0;
+  border:1px solid var(--border);
+}
 .modal-apply{
   display:inline-flex;align-items:center;gap:8px;background:var(--gold);
   color:#000;text-decoration:none;font-weight:900;padding:12px 18px;border-radius:8px;
+  margin-top:8px;
 }
 
 /* CHAT */
@@ -234,8 +312,8 @@ footer{text-align:center;border-top:1px solid #222;padding:35px 20px;color:#666;
 @media(max-width:650px){
   body{padding:0}
   .hero{padding:78px 18px 25px}
-  .grid{grid-template-columns:1fr;gap:18px}
-  .section-wrap,.apply-strip{padding-left:18px;padding-right:18px}
+  .grid,.admin-grid{grid-template-columns:1fr;gap:18px}
+  .section-wrap,.apply-strip,.admin-section{padding-left:18px;padding-right:18px}
   .job-actions{grid-template-columns:1fr}
   .hero-actions{flex-direction:column}
   .hero-link{justify-content:center}
@@ -257,17 +335,18 @@ footer{text-align:center;border-top:1px solid #222;padding:35px 20px;color:#666;
   <a href="index.html" class="drawer-item"><i class="fas fa-home"></i> Home</a>
   <a href="service.html" class="drawer-item"><i class="fas fa-shield-halved"></i> Services</a>
   <a href="about.html" class="drawer-item"><i class="fas fa-info-circle"></i> About Us</a>
-  <a href="jobs.html" class="drawer-item" aria-current="page"><i class="fas fa-briefcase"></i> Jobs</a>
-  <a href="ads.html" class="drawer-item"><i class="fas fa-bullhorn"></i> Recruitment</a>
+  <a href="jobs.html" class="drawer-item"><i class="fas fa-briefcase"></i> Jobs</a>
+  <a href="ads.html" class="drawer-item" aria-current="page"><i class="fas fa-bullhorn"></i> Recruitment</a>
   <a href="contact.html" class="drawer-item"><i class="fas fa-envelope"></i> Contact</a>
+  <a href="#adminJobPoster" class="drawer-item"><i class="fas fa-user-lock"></i> Admin Post</a>
 </nav>
 
 <header class="hero">
   <span class="eyebrow"><i class="fas fa-bullhorn"></i> Recruitment 2026</span>
   <h1>Join Bonvinco</h1>
   <p>
-    Explore current security and tactical opportunities, review the official
-    requirements and continue directly to our digital application process.
+    Explore active security and tactical opportunities published to our recruitment board,
+    review official details, and continue directly to the application centre.
   </p>
   <div class="hero-actions">
     <a class="hero-link primary" href="jobs.html">
@@ -282,99 +361,14 @@ footer{text-align:center;border-top:1px solid #222;padding:35px 20px;color:#666;
 <main class="section-wrap">
   <section class="section-heading" aria-labelledby="jobsHeading">
     <h2 id="jobsHeading">Available Opportunities</h2>
-    <p>Choose a position below to review its requirements or begin an application through the Bonvinco Jobs portal.</p>
+    <p>Active vacancies from Bonvinco Tactical Response appear below as they are published.</p>
   </section>
 
-  <section class="grid" aria-label="Available Bonvinco recruitment opportunities">
-
-    <article class="card" data-title="Tactical Guard" data-code="BTR-2026/01"
-      data-requirements="Grade 10+;PSIRA Grade C;Firearm Competence">
-      <div class="job-image-wrap">
-        <img src="tactical2.jpg" class="job-image" alt="Tactical security guard opportunity at Bonvinco Tactical Response" loading="eager">
-        <span class="job-code">BTR-2026/01</span>
-      </div>
-      <div class="card-content">
-        <div class="job-title"><i class="fas fa-shield-halved"></i><span>Tactical Guard</span></div>
-        <span class="status urgent">Urgent Deployment</span>
-        <div class="dossier">
-          <h3>OFFICIAL REQUIREMENTS</h3>
-          <strong>Education:</strong> Grade 10+<br>
-          <strong>Cert:</strong> PSIRA Grade C<br>
-          <strong>Skill:</strong> Firearm Competence
-        </div>
-        <div class="job-actions">
-          <button class="dossier-btn" type="button" onclick="openDossier(this)"><i class="fas fa-file-lines"></i> Requirements</button>
-          <a class="apply-btn" href="jobs.html?position=Tactical%20Guard&code=BTR-2026%2F01"><i class="fas fa-paper-plane"></i> Apply Now</a>
-        </div>
-      </div>
-    </article>
-
-    <article class="card" data-title="Tactical Driver" data-code="BTR-2026/02"
-      data-requirements="C10 + PDP;2 Years Tactical Driving;Firearm Competence">
-      <div class="job-image-wrap">
-        <img src="drive.jpg" class="job-image" alt="Tactical driver recruitment opportunity at Bonvinco Tactical Response" loading="eager">
-        <span class="job-code">BTR-2026/02</span>
-      </div>
-      <div class="card-content">
-        <div class="job-title"><i class="fas fa-truck-fast"></i><span>Tactical Driver</span></div>
-        <span class="status recruitment">Recruiting</span>
-        <div class="dossier">
-          <h3>OFFICIAL REQUIREMENTS</h3>
-          <strong>License:</strong> C10 + PDP<br>
-          <strong>Exp:</strong> 2 Years Tactical Driving<br>
-          <strong>Cert:</strong> Firearm Competence
-        </div>
-        <div class="job-actions">
-          <button class="dossier-btn" type="button" onclick="openDossier(this)"><i class="fas fa-file-lines"></i> Requirements</button>
-          <a class="apply-btn" href="jobs.html?position=Tactical%20Driver&code=BTR-2026%2F02"><i class="fas fa-paper-plane"></i> Apply Now</a>
-        </div>
-      </div>
-    </article>
-
-    <article class="card" data-title="Drone Pilot" data-code="BTR-2026/04"
-      data-requirements="RPL (Drone Pilot);Night Surveillance;Thermal Optic Experience">
-      <div class="job-image-wrap">
-        <img src="peace.jpg" class="job-image" alt="Drone pilot recruitment opportunity at Bonvinco Tactical Response" loading="eager">
-        <span class="job-code">BTR-2026/04</span>
-      </div>
-      <div class="card-content">
-        <div class="job-title"><i class="fas fa-drone"></i><span>Drone Pilot</span></div>
-        <span class="status neutral">Active Pool</span>
-        <div class="dossier">
-          <h3>OFFICIAL REQUIREMENTS</h3>
-          <strong>License:</strong> RPL (Drone Pilot)<br>
-          <strong>Skill:</strong> Night Surveillance<br>
-          <strong>Detail:</strong> Thermal Optic Exp.
-        </div>
-        <div class="job-actions">
-          <button class="dossier-btn" type="button" onclick="openDossier(this)"><i class="fas fa-file-lines"></i> Requirements</button>
-          <a class="apply-btn" href="jobs.html?position=Drone%20Pilot&code=BTR-2026%2F04"><i class="fas fa-paper-plane"></i> Apply Now</a>
-        </div>
-      </div>
-    </article>
-
-    <article class="card" data-title="Criminal Attorney" data-code="BTR-2026/03"
-      data-requirements="LLB / BProc;Valid SAPS Clearance;Criminal Defense">
-      <div class="job-image-wrap">
-        <img src="law.jpg" class="job-image" alt="Criminal attorney consulting opportunity at Bonvinco" loading="eager">
-        <span class="job-code">BTR-2026/03</span>
-      </div>
-      <div class="card-content">
-        <div class="job-title"><i class="fas fa-gavel"></i><span>Criminal Attorney</span></div>
-        <span class="status neutral">Consulting</span>
-        <div class="dossier">
-          <h3>OFFICIAL REQUIREMENTS</h3>
-          <strong>Degree:</strong> LLB / BProc<br>
-          <strong>Clearance:</strong> Valid SAPS Clearance<br>
-          <strong>Focus:</strong> Criminal Defense
-        </div>
-        <div class="job-actions">
-          <button class="dossier-btn" type="button" onclick="openDossier(this)"><i class="fas fa-file-lines"></i> Requirements</button>
-          <a class="apply-btn" href="jobs.html?position=Criminal%20Attorney&code=BTR-2026%2F03"><i class="fas fa-paper-plane"></i> Apply Now</a>
-        </div>
-      </div>
-    </article>
-
+  <section class="grid" id="jobsGrid" aria-label="Available Bonvinco recruitment opportunities">
+    <div class="empty-jobs" id="emptyJobsState">
+      <i class="fas fa-briefcase" style="font-size:1.6rem;color:var(--gold);margin-bottom:10px;display:block;"></i>
+      Loading active job opportunities from cloud...
+    </div>
   </section>
 </main>
 
@@ -382,10 +376,119 @@ footer{text-align:center;border-top:1px solid #222;padding:35px 20px;color:#666;
   <div class="apply-panel">
     <h2 id="applyHeading">Ready to Apply?</h2>
     <p>
-      Select <strong>Apply Now</strong> on a vacancy to carry the position and
-      vacancy code into the Bonvinco Jobs application centre.
+      Select <strong>Apply Now</strong> on an active vacancy to carry the position and
+      reference code directly into the Bonvinco Jobs application centre.
     </p>
     <a class="apply-btn" href="jobs.html"><i class="fas fa-arrow-right"></i> Go to Jobs Application Centre</a>
+  </div>
+</section>
+
+<!-- ADMIN LOGIN & JOB OPPORTUNITY PUBLISHER AT BOTTOM -->
+<section class="admin-section" id="adminJobPoster" aria-labelledby="adminPosterHeading">
+  <div class="admin-box">
+    <div class="admin-head">
+      <div>
+        <h2 id="adminPosterHeading"><i class="fas fa-user-shield"></i> Admin Cloud Job Publisher</h2>
+        <p>Sign in with your administrator email and password to publish new job opportunities directly to this page.</p>
+      </div>
+    </div>
+
+    <!-- Login Form -->
+    <form id="adminLoginForm">
+      <div class="admin-grid">
+        <div class="field">
+          <label for="adminEmail">Admin Email</label>
+          <input id="adminEmail" type="email" value="admin@bonvinco.com" required autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="adminPassword">Password</label>
+          <input id="adminPassword" type="password" placeholder="Enter admin password" required autocomplete="current-password">
+        </div>
+      </div>
+      <button class="admin-btn" id="adminLoginBtn" type="submit">
+        <i class="fas fa-right-to-bracket"></i> Admin Sign In
+      </button>
+      <div class="admin-msg" id="loginStatusMsg"></div>
+    </form>
+
+    <!-- Post Job Form -->
+    <div id="postJobPanel" style="display:none;">
+      <div class="session-bar">
+        <span><i class="fas fa-circle-check" style="color:var(--success)"></i> Signed in as <strong id="activeAdminEmail">admin@bonvinco.com</strong> (<span id="activeAdminUid"></span>)</span>
+        <button class="admin-btn-outline" id="adminLogoutBtn" type="button">
+          <i class="fas fa-right-from-bracket"></i> Sign Out
+        </button>
+      </div>
+
+      <form id="createJobForm">
+        <div class="admin-grid">
+          <div class="field">
+            <label for="jobTitleInput">Position / Job Title *</label>
+            <input id="jobTitleInput" type="text" placeholder="e.g. Tactical Security Officer" required>
+          </div>
+
+          <div class="field">
+            <label for="jobCodeInput">Auto-Generated Vacancy Code *</label>
+            <div class="code-row">
+              <input id="jobCodeInput" type="text" readonly required>
+              <button type="button" class="regen-btn" id="regenCodeBtn" title="Generate new code">
+                <i class="fas fa-rotate"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="jobImageSelect">Available Image (Droplist) *</label>
+            <select id="jobImageSelect" required>
+              <option value="tactical2.jpg" selected>tactical2.jpg (Tactical Operations)</option>
+              <option value="drive.jpg">drive.jpg (Tactical Driving / Fleet)</option>
+              <option value="peace.jpg">peace.jpg (Surveillance / Aerial / Patrol)</option>
+              <option value="law.jpg">law.jpg (Legal / Compliance / Advisory)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="jobStatusInput">Status Badge</label>
+            <select id="jobStatusInput">
+              <option value="Urgent Deployment|urgent">Urgent Deployment</option>
+              <option value="Recruiting|recruitment" selected>Recruiting</option>
+              <option value="Active Pool|neutral">Active Pool</option>
+              <option value="Consulting|neutral">Consulting</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="publishDateInput">Publish Date *</label>
+            <input id="publishDateInput" type="date" required>
+          </div>
+
+          <div class="field">
+            <label for="closingDateInput">Closing Date *</label>
+            <input id="closingDateInput" type="date" required>
+          </div>
+
+          <div class="field">
+            <label for="qualificationInput">Qualification *</label>
+            <input id="qualificationInput" type="text" placeholder="e.g. PSIRA Grade C, Firearm Competency, RPL" required>
+          </div>
+
+          <div class="field">
+            <label for="educationalBackgroundInput">Educational Background *</label>
+            <input id="educationalBackgroundInput" type="text" placeholder="e.g. Grade 12 / National Diploma / LLB" required>
+          </div>
+
+          <div class="field full">
+            <label for="descriptionInput">Job Description *</label>
+            <textarea id="descriptionInput" placeholder="Describe duties, operational area, shift expectations, and key responsibilities..." required></textarea>
+          </div>
+        </div>
+
+        <button class="admin-btn" id="publishJobBtn" type="submit">
+          <i class="fas fa-cloud-arrow-up"></i> Publish Job Opportunity
+        </button>
+        <div class="admin-msg" id="postStatusMsg"></div>
+      </form>
+    </div>
   </div>
 </section>
 
@@ -393,7 +496,7 @@ footer{text-align:center;border-top:1px solid #222;padding:35px 20px;color:#666;
 <div class="modal-backdrop" id="dossierModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <div class="modal-top">
-      <h2 id="modalTitle">Position Requirements</h2>
+      <h2 id="modalTitle">Position Details &amp; Requirements</h2>
       <button class="close-modal" type="button" onclick="closeDossier()" aria-label="Close requirements"><i class="fas fa-times"></i></button>
     </div>
     <div class="modal-body" id="modalBody"></div>
@@ -431,26 +534,31 @@ drawerToggle.addEventListener("click",()=>{
   drawerToggle.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");
 });
 
-/* DOSSIER */
-function openDossier(button){
-  const card=button.closest(".card");
-  const title=card.dataset.title;
-  const code=card.dataset.code;
-  const requirements=card.dataset.requirements.split(";");
-  const body=document.getElementById("modalBody");
+function escapeHtml(str){
+  return String(str ?? "").replace(/[&<>"']/g, m => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[m]));
+}
+function escapeAttr(str){ return escapeHtml(str); }
 
-  body.innerHTML=`
-    <p><strong>Position:</strong> ${title}</p>
-    <p><strong>Vacancy Code:</strong> ${code}</p>
-    <p><strong>Minimum Requirements:</strong></p>
-    <ul>${requirements.map(r=>`<li>${r}</li>`).join("")}</ul>
-    <p><strong>General submission requirements:</strong> Valid South African ID, relevant professional certification where applicable, no criminal record, and firearm competency where applicable.</p>
-    <a class="modal-apply" href="jobs.html?position=${encodeURIComponent(title)}&code=${encodeURIComponent(code)}">
-      <i class="fas fa-paper-plane"></i> Apply for ${title}
+/* DOSSIER MODAL */
+function openJobModal(job){
+  const body = document.getElementById("modalBody");
+  body.innerHTML = `
+    <img src="${escapeAttr(job.image || "tactical2.jpg")}" alt="${escapeAttr(job.title)}" class="modal-preview-img">
+    <p><strong>Position:</strong> ${escapeHtml(job.title)}</p>
+    <p><strong>Vacancy Code:</strong> ${escapeHtml(job.code)}</p>
+    <p><strong>Publish Date:</strong> ${escapeHtml(job.publishDate || "N/A")} &nbsp;|&nbsp; <strong>Closing Date:</strong> ${escapeHtml(job.closingDate || "N/A")}</p>
+    <p><strong>Qualification:</strong> ${escapeHtml(job.qualification || "N/A")}</p>
+    <p><strong>Educational Background:</strong> ${escapeHtml(job.educationalBackground || "N/A")}</p>
+    <p><strong>Description:</strong><br>${escapeHtml(job.description || "")}</p>
+    <a class="modal-apply" href="jobs.html?position=${encodeURIComponent(job.title)}&code=${encodeURIComponent(job.code)}">
+      <i class="fas fa-paper-plane"></i> Apply for ${escapeHtml(job.title)}
     </a>
   `;
   document.getElementById("dossierModal").classList.add("open");
 }
+
 function closeDossier(){document.getElementById("dossierModal").classList.remove("open")}
 document.getElementById("dossierModal").addEventListener("click",e=>{
   if(e.target.id==="dossierModal") closeDossier();
@@ -489,10 +597,10 @@ function showSuggestions(options){
 function send(type){
   addUser(type==="apply"?"How to Apply":type.charAt(0).toUpperCase()+type.slice(1));
   if(type==="jobs"){
-    addBot(`These are the current vacancies listed on this recruitment page. Choose a position and select <strong>Apply Now</strong> to continue to the Jobs Application Centre.`);
+    addBot(`Active vacancies published by Bonvinco appear on this board. Select <strong>Requirements</strong> for full details or <strong>Apply Now</strong> to open the application form.`);
     showSuggestions(["apply","services","contact"]);
   }else if(type==="apply"){
-    addBot(`To apply, choose a vacancy and select <strong>Apply Now</strong>. The selected position and vacancy code are passed to <strong>jobs.html</strong> so the application process starts with the correct opportunity.`);
+    addBot(`Select <strong>Apply Now</strong> on any job card to carry the position and vacancy code into <strong>jobs.html</strong>.`);
     showSuggestions(["jobs","contact"]);
   }else if(type==="services"){
     addBot(`Bonvinco provides security and tactical response services including armed response, railway protection, mobile patrols, event security, VIP escort, K9 handling, drone surveillance and CCTV installation.`);
@@ -501,15 +609,242 @@ function send(type){
     addBot(`For recruitment or general enquiries:<br><br>📧 admin@bonvinco.com<br>📧 vacancies@bonvinco.com<br><br>Ermelo – 087 149 4670<br>Witbank – 083 621 7499`);
     showSuggestions(["jobs","apply"]);
   }else if(type==="faq"){
-    addBot(`Select a vacancy to view its requirements, then use <strong>Apply Now</strong> to continue to the Jobs Application Centre.`);
+    addBot(`Review a position's requirements and closing date, then select <strong>Apply Now</strong> to apply.`);
     showSuggestions(["jobs","apply"]);
   }
 }
-addBot(`Hi 👋 I'm Bonvi. I can help you find current opportunities and explain how to apply.<br><br>Select <strong>Jobs</strong> or <strong>How to Apply</strong> below.`);
+addBot(`Hi 👋 I'm Bonvi. I can help you explore active vacancies and explain how to apply.<br><br>Select <strong>Jobs</strong> or <strong>How to Apply</strong> below.`);
 
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){closeDossier();drawer.classList.remove("open");drawerToggle.setAttribute("aria-expanded","false");toggleChat(false);}
 });
+</script>
+
+<!-- FIREBASE REALTIME DB (JOB POSTINGS) + ADMIN AUTH POSTER -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth,
+    signInWithEmailAndPassword,
+    onAuthStateChanged,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getDatabase,
+    ref,
+    get,
+    push,
+    onValue,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDraM9yKzxvNC8TJQa7yuS6-3vpAerSG9Q",
+    authDomain: "bonvinco-43522.firebaseapp.com",
+    databaseURL: "https://bonvinco-43522-default-rtdb.firebaseio.com",
+    projectId: "bonvinco-43522",
+    storageBucket: "bonvinco-43522.firebasestorage.app",
+    messagingSenderId: "1035488489997",
+    appId: "1:1035488489997:web:03ab7d0ba64dced725db44",
+    measurementId: "G-PN9BTTFX30"
+  };
+
+  const EXPECTED_ADMIN_UID = "vcMAVN8fQXTTuSI66wpWhsd43di2";
+  const EXPECTED_ADMIN_EMAIL = "admin@bonvinco.com";
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+
+  const jobsGrid = document.getElementById("jobsGrid");
+  const adminLoginForm = document.getElementById("adminLoginForm");
+  const adminLoginBtn = document.getElementById("adminLoginBtn");
+  const loginStatusMsg = document.getElementById("loginStatusMsg");
+  const postJobPanel = document.getElementById("postJobPanel");
+  const activeAdminEmail = document.getElementById("activeAdminEmail");
+  const activeAdminUid = document.getElementById("activeAdminUid");
+  const adminLogoutBtn = document.getElementById("adminLogoutBtn");
+  const createJobForm = document.getElementById("createJobForm");
+  const publishJobBtn = document.getElementById("publishJobBtn");
+  const postStatusMsg = document.getElementById("postStatusMsg");
+  const jobCodeInput = document.getElementById("jobCodeInput");
+  const regenCodeBtn = document.getElementById("regenCodeBtn");
+  const publishDateInput = document.getElementById("publishDateInput");
+
+  function generateBvcJobCode() {
+    const year = new Date().getFullYear();
+    const num = Math.floor(100000 + Math.random() * 900000);
+    return `bvc-job-${year}-${num}`;
+  }
+
+  jobCodeInput.value = generateBvcJobCode();
+  regenCodeBtn.addEventListener("click", () => {
+    jobCodeInput.value = generateBvcJobCode();
+  });
+
+  if (!publishDateInput.value) {
+    publishDateInput.value = new Date().toISOString().split("T")[0];
+  }
+
+  function setMsg(el, text, isOk) {
+    el.textContent = text;
+    el.className = `admin-msg show ${isOk ? "ok" : "err"}`;
+  }
+
+  let latestJobs = [];
+
+  function renderCloudJobs(items) {
+    latestJobs = items;
+    if (!items.length) {
+      jobsGrid.innerHTML = `
+        <div class="empty-jobs">
+          <i class="fas fa-briefcase" style="font-size:1.6rem;color:var(--gold);margin-bottom:10px;display:block;"></i>
+          No active job opportunities posted yet. Sign in below to publish a new opportunity.
+        </div>
+      `;
+      return;
+    }
+
+    jobsGrid.innerHTML = items.map((job, idx) => {
+      const title = String(job.title || "Opportunity");
+      const code = String(job.code || generateBvcJobCode());
+      const badgeText = String(job.statusLabel || "Recruiting");
+      const badgeClass = ["urgent", "recruitment", "neutral"].includes(job.statusClass) ? job.statusClass : "recruitment";
+      const imgFile = String(job.image || "tactical2.jpg");
+
+      return `
+        <article class="card">
+          <div class="job-image-wrap">
+            <img src="${escapeAttr(imgFile)}" class="job-image" alt="${escapeAttr(title)}" loading="eager">
+            <span class="job-code">${escapeHtml(code)}</span>
+          </div>
+          <div class="card-content">
+            <div class="job-title"><i class="fas fa-briefcase"></i><span>${escapeHtml(title)}</span></div>
+            <span class="status ${badgeClass}">${escapeHtml(badgeText)}</span>
+            <div class="dossier">
+              <h3>VACANCY BRIEF</h3>
+              <strong>Qualification:</strong> ${escapeHtml(job.qualification || "N/A")}<br>
+              <strong>Education:</strong> ${escapeHtml(job.educationalBackground || "N/A")}<br>
+              <strong>Closes:</strong> ${escapeHtml(job.closingDate || "N/A")}
+            </div>
+            <div class="job-actions">
+              <button class="dossier-btn" type="button" data-job-idx="${idx}"><i class="fas fa-file-lines"></i> Requirements</button>
+              <a class="apply-btn" href="jobs.html?position=${encodeURIComponent(title)}&code=${encodeURIComponent(code)}"><i class="fas fa-paper-plane"></i> Apply Now</a>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    jobsGrid.querySelectorAll("[data-job-idx]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-job-idx"));
+        if (latestJobs[idx]) openJobModal(latestJobs[idx]);
+      });
+    });
+  }
+
+  onValue(ref(db, "jobPostings"), (snap) => {
+    const raw = snap.val() || {};
+    const items = Object.values(raw).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    renderCloudJobs(items);
+  });
+
+  async function verifyAdmin(user) {
+    const uid = user.uid || EXPECTED_ADMIN_UID;
+    let snap = await get(ref(db, `users/${uid}`));
+    if (!snap.exists()) snap = await get(ref(db, `users/${EXPECTED_ADMIN_UID}`));
+    if (!snap.exists()) return { ok: false, msg: "Admin profile not found in users node." };
+    const u = snap.val();
+    if ((u.email || "").toLowerCase() !== EXPECTED_ADMIN_EMAIL || u.role !== "super_admin" || u.status !== "active") {
+      return { ok: false, msg: "Account is not an active super_admin." };
+    }
+    return { ok: true, uid: snap.key, email: u.email };
+  }
+
+  adminLoginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    loginStatusMsg.className = "admin-msg";
+    adminLoginBtn.disabled = true;
+    adminLoginBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Signing In...`;
+
+    try {
+      await signInWithEmailAndPassword(
+        auth,
+        document.getElementById("adminEmail").value.trim(),
+        document.getElementById("adminPassword").value
+      );
+    } catch (err) {
+      setMsg(loginStatusMsg, err.message || "Sign-in failed.", false);
+    } finally {
+      adminLoginBtn.disabled = false;
+      adminLoginBtn.innerHTML = `<i class="fas fa-right-to-bracket"></i> Admin Sign In`;
+    }
+  });
+
+  adminLogoutBtn.addEventListener("click", async () => {
+    await signOut(auth);
+  });
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      adminLoginForm.style.display = "block";
+      postJobPanel.style.display = "none";
+      return;
+    }
+
+    const check = await verifyAdmin(user);
+    if (!check.ok) {
+      await signOut(auth);
+      adminLoginForm.style.display = "block";
+      postJobPanel.style.display = "none";
+      setMsg(loginStatusMsg, check.msg, false);
+      return;
+    }
+
+    activeAdminEmail.textContent = check.email;
+    activeAdminUid.textContent = check.uid;
+    adminLoginForm.style.display = "none";
+    postJobPanel.style.display = "block";
+  });
+
+  createJobForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    postStatusMsg.className = "admin-msg";
+
+    const [statusLabel, statusClass] = document.getElementById("jobStatusInput").value.split("|");
+    publishJobBtn.disabled = true;
+    publishJobBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Publishing...`;
+
+    try {
+      await push(ref(db, "jobPostings"), {
+        title: document.getElementById("jobTitleInput").value.trim(),
+        code: jobCodeInput.value.trim(),
+        image: document.getElementById("jobImageSelect").value,
+        statusLabel,
+        statusClass,
+        publishDate: publishDateInput.value,
+        closingDate: document.getElementById("closingDateInput").value,
+        qualification: document.getElementById("qualificationInput").value.trim(),
+        educationalBackground: document.getElementById("educationalBackgroundInput").value.trim(),
+        description: document.getElementById("descriptionInput").value.trim(),
+        postedBy: EXPECTED_ADMIN_EMAIL,
+        createdAt: Date.now(),
+        submittedAt: serverTimestamp()
+      });
+
+      createJobForm.reset();
+      jobCodeInput.value = generateBvcJobCode();
+      publishDateInput.value = new Date().toISOString().split("T")[0];
+      setMsg(postStatusMsg, "Job opportunity published and now visible on this page.", true);
+      document.getElementById("jobsHeading").scrollIntoView({ behavior: "smooth" });
+    } catch (err) {
+      setMsg(postStatusMsg, `Failed to publish: ${err.message}`, false);
+    } finally {
+      publishJobBtn.disabled = false;
+      publishJobBtn.innerHTML = `<i class="fas fa-cloud-arrow-up"></i> Publish Job Opportunity`;
+    }
+  });
 </script>
 </body>
 </html>
